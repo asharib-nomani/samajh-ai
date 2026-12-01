@@ -53,6 +53,15 @@ export const labs = [
     status: "coming-soon",
     content: null,
   },
+    {
+    id: "pendulum",
+    title: "Simple Pendulum",
+    category: "Mechanics",
+    emoji: "🕰️",
+    description: "Change the length and gravity and time the swing.",
+    status: "coming-soon",
+    content: null,
+  },
   {
     id: "wave-properties",
     title: "Properties of Waves",
