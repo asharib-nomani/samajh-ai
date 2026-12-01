@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Properties of Waves</title>
+<meta name="description" content="Change frequency, amplitude and wave speed and watch wavelength, period and energy respond. Compare transverse and longitudinal waves and add two waves together.">
+<meta name="lab:category" content="Waves">
+<meta name="lab:emoji" content="🌊">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Shake it.<br>Make <span>waves.</span></h1>
+<p>Wiggle a rope, squeeze a spring and add two waves together. See exactly how frequency, speed and wavelength are linked.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start shaking</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="modes"><button data-v="tr" class="on">Transverse (rope)</button><button data-v="lo">Longitudinal (spring)</button><button data-v="su">Superposition (two waves)</button></div>
+<canvas id="cv" aria-label="Wave simulation"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="f">Frequency f <output id="fo"></output></label><input type="range" id="f" min="0.2" max="3" step="0.1" value="1"></div>
+<div><label for="A">Amplitude A <output id="Ao"></output></label><input type="range" id="A" min="0.1" max="1" step="0.05" value="0.5"></div>
+<div><label for="v">Wave speed v (rope tension) <output id="vo"></output></label><input type="range" id="v" min="1" max="6" step="0.5" value="3"></div>
+<div id="phw" hidden><label for="ph">Phase of wave 2 <output id="pho"></output></label><input type="range" id="ph" min="0" max="360" step="15" value="0"></div>
+</div>
+<div class="tog">
+<label><input type="checkbox" id="ruler" checked> Wavelength ruler</label>
+<label><input type="checkbox" id="track" checked> Track one particle</label>
+<label><input type="checkbox" id="slow"> Slow motion</label>
+</div>
+<div class="row"><button class="go" id="play">Pause</button><button id="pin">Pin this wave</button><button id="chal">Match the ghost</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Wavelength λ</small><b id="sL">0</b></div>
+<div class="stat big"><small>Period T</small><b id="sT">0</b></div>
+<div class="stat big"><small>Wave speed v</small><b id="sV">0</b></div>
+<div class="stat"><small>Frequency</small><b id="sF">0</b></div>
+<div class="stat"><small>Amplitude</small><b id="sA">0</b></div>
+<div class="stat"><small>Particle top speed</small><b id="sP">0</b></div>
+<div class="stat"><small>Energy (vs start)</small><b id="sE">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the waves for you. The previous wave stays as a faded dashed line so you can compare.</p>
+<div class="grid">
+<div class="card idea"><i>&#127925;</i><h3>Double the frequency</h3><p>Shake twice as fast with the same rope. The wavelength halves.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#129698;</i><h3>Tighten the rope</h3><p>Same shaking, but a tighter rope makes the wave travel faster, so each wave is longer.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#128266;</i><h3>Rope vs spring</h3><p>The same wave as a rope (side to side) and a spring (back and forth), like sound.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#10133;</i><h3>Add two waves</h3><p>Two identical waves in step make a wave twice as tall. Half a cycle apart, they cancel out.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>A wave carries energy from place to place. The particles only wiggle around their own spot.</li>
+<li><b>Wavelength λ</b> is the distance between two neighbouring crests; <b>amplitude A</b> is the height of a crest from the middle.</li>
+<li><b>Frequency f</b> is the number of waves per second (Hz). <b>Period T = 1/f</b> is the time for one wave.</li>
+<li>The wave equation: <b>v = f λ</b>. On the same rope, faster shaking means shorter waves.</li>
+<li>Wave speed depends on the medium (here, rope tension), not on how fast you shake.</li>
+<li>Transverse waves wiggle at right angles to the travel direction (rope, light). Longitudinal waves wiggle along it (sound).</li>
+<li>Energy grows with amplitude squared: double the amplitude, four times the energy.</li>
+<li>When two waves meet they add up (superposition): in step they reinforce, half a cycle apart they cancel.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Ideal waves with no energy loss. The screen shows 10 m of rope. Space pauses or plays.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+
+
+let mode='tr',playing=true,t=0,last=0,pin=null,ghost=null,score=0;
+const XW=10; // metres shown across the canvas
+const cur=()=>({f:val('f'),A:val('A'),v:val('v'),ph:val('ph')});
+const lam=w=>w.v/w.f;
+const y=(w,x,tt,ph)=>w.A*Math.sin(2*Math.PI*(w.f*tt-x/lam(w))+(ph||0));
+function upd(){const w=cur();$('#fo').textContent=w.f.toFixed(1)+' Hz';$('#Ao').textContent=(w.A*100).toFixed(0)+' cm';$('#vo').textContent=w.v.toFixed(1)+' m/s';$('#pho').textContent=w.ph+'°';
+$('#sL').textContent=lam(w).toFixed(2)+' m';$('#sT').textContent=(1/w.f).toFixed(2)+' s';$('#sV').textContent=w.v.toFixed(1)+' m/s';$('#sF').textContent=w.f.toFixed(1)+' Hz';$('#sA').textContent=(w.A*100).toFixed(0)+' cm';
+$('#sP').textContent=(2*Math.PI*w.f*w.A).toFixed(2)+' m/s';$('#sE').textContent='×'+((w.A/.5)**2*(w.f/1)**2).toFixed(2);check();math()}
+['f','A','v','ph'].forEach(i=>$('#'+i).addEventListener('input',upd));
+const msgs={tr:'A rope wave: every bead moves up and down, but the wave travels to the right.',lo:'A spring wave: coils move back and forth, making squeezed (compression) and stretched (rarefaction) zones, like sound.',su:'Two waves on one rope (thin teal and blue) add up to the orange wave. Change the phase of wave 2.'};
+function setMode(m){mode=m;markChip('#modes',m);$('#phw').hidden=m!='su';say(msgs[m]);upd()}
+chipGroup('#modes',setMode);
+function playPause(){playing=!playing;$('#play').textContent=playing?'Pause':'Play';if(!playing)say('Paused. Look at the shape: crests, troughs and the wavelength ruler.')}
+$('#play').onclick=playPause;onSpace(playPause);
+$('#pin').onclick=()=>{pin=cur();say('Pinned as a faded dashed wave. Now change a slider and compare.')};
+function setv(o){for(const k in o)$('#'+k).value=o[k];upd()}
+
+/* ---------- ghost challenge ---------- */
+function newGhost(){const r=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;let g;do{g={f:r(.5,2.5,.1),A:r(.3,.9,.05),v:r(1.5,5.5,.5)}}while(lam(g)>8||lam(g)<.8);ghost=g;if(mode=='su')setMode('tr');
+say('Match the dashed ghost wave: same wavelength, same height, and it must move in step (same frequency). Use all three sliders.');$('#score').textContent='Matched '+score}
+function check(){if(!ghost)return;const w=cur();const okF=Math.abs(w.f-ghost.f)<.051,okA=Math.abs(w.A-ghost.A)<.026,okL=Math.abs(lam(w)-lam(ghost))/lam(ghost)<.04;
+if(okF&&okA&&okL){score++;$('#score').textContent='Matched '+score;say('Perfect match! f = '+w.f.toFixed(1)+' Hz, λ = '+lam(w).toFixed(2)+' m. New ghost coming...');const g=ghost;ghost=null;later(()=>{if($('#chal').classList.contains('on'))newGhost()},2000)}
+else{const tips=[];if(!okA)tips.push(w.A<ghost.A?'taller':'shorter');if(!okL)tips.push(lam(w)<lam(ghost)?'longer waves':'shorter waves');if(!okF)tips.push(w.f<ghost.f?'it moves too slowly (raise f)':'it moves too fast (lower f)');say('Not yet: '+tips.join(', ')+'.')}}
+$('#chal').onclick=()=>{if($('#chal').classList.contains('on')){ghost=null;$('#chal').classList.remove('on');$('#score').textContent='';say(msgs[mode])}else{$('#chal').classList.add('on');newGhost()}};
+
+/* ---------- drawing ---------- */
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(playing)t+=dt*($('#slow').checked?.25:1);if(W)draw();requestAnimationFrame(frame)}
+function draw(){const w=cur(),L=lam(w),x0=34,pxm=(W-x0-14)/XW,ym=H*.5,pyA=Math.min(H*.34,140),X=x=>x0+x*pxm,Y=v=>ym-v*pyA;
+cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);
+cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let i=0;i<=XW;i++){cx.beginPath();cx.moveTo(X(i),0);cx.lineTo(X(i),H);cx.stroke()}
+cx.fillStyle=INK;cx.font='600 11px Figtree';cx.textAlign='center';for(let i=0;i<=XW;i+=1)cx.fillText(i+' m',X(i),H-8);
+cx.strokeStyle='rgba(20,33,61,.3)';cx.setLineDash([4,5]);cx.beginPath();cx.moveTo(x0,ym);cx.lineTo(W,ym);cx.stroke();cx.setLineDash([]);
+// hand / source
+const sy=mode=='lo'?0:y(w,0,t);cx.fillStyle=YL;cx.strokeStyle=INK;cx.lineWidth=2.5;
+if(mode=='lo'){const sx=X(0)+w.A*.35*pxm*Math.sin(2*Math.PI*w.f*t)-14;cx.fillRect(sx-6,ym-pyA*.9,12,pyA*1.8);cx.strokeRect(sx-6,ym-pyA*.9,12,pyA*1.8)}
+else{cx.beginPath();cx.arc(x0-14,Y(sy),12,0,7);cx.fill();cx.stroke()}
+const line=(fn,col,lw,dash,al)=>{cx.save();cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;cx.setLineDash(dash);cx.beginPath();for(let px=0;px<=W-x0-14;px+=2){const x=px/pxm,v=fn(x);px?cx.lineTo(X(x),Y(v)):cx.moveTo(X(x),Y(v))}cx.stroke();cx.restore()};
+if(ghost&&mode!='lo')line(x=>y(ghost,x,t),INK,2.5,[7,6],.55);
+if(pin&&mode!='lo')line(x=>y(pin,x,t),PK,2.5,[4,5],.85);
+if(mode=='tr'){line(x=>y(w,x,t),OR,4,[],1);
+cx.fillStyle=INK;for(let x=0;x<=XW+.001;x+=.5){cx.beginPath();cx.arc(X(x),Y(y(w,x,t)),3,0,7);cx.fill()}}
+if(mode=='su'){const ph=w.ph*Math.PI/180;line(x=>y(w,x,t),TL,2.5,[],.9);line(x=>y(w,x,t,ph),BL,2.5,[],.9);line(x=>y(w,x,t)+y(w,x,t,ph),OR,4,[],1)}
+if(mode=='lo'){// longitudinal: coils displaced along x by s = A·0.35·sin(...)
+const rows=[-.75,-.375,0,.375,.75];for(let x=0;x<=XW;x+=.125){const s=w.A*.35*Math.sin(2*Math.PI*(w.f*t-x/L)),xx=X(x+s);cx.strokeStyle='rgba(20,33,61,.55)';cx.lineWidth=2;cx.beginPath();cx.moveTo(xx,ym-pyA*.85);cx.lineTo(xx,ym+pyA*.85);cx.stroke()}
+cx.fillStyle=INK;cx.font='700 12px Figtree';cx.textAlign='center';const cpos=(w.f*t*L)%L;for(let c=cpos;c<=XW;c+=L){if(c>=0){cx.fillText('compression',X(c),ym-pyA*.95)}}}
+// tracked particle
+if($('#track').checked){const xp=2;if(mode=='lo'){const s=w.A*.35*Math.sin(2*Math.PI*(w.f*t-xp/L));cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2.5;cx.beginPath();cx.arc(X(xp+s),ym,9,0,7);cx.fill();cx.stroke()}
+else{const v=mode=='su'?y(w,xp,t)+y(w,xp,t,w.ph*Math.PI/180):y(w,xp,t);cx.save();cx.setLineDash([3,4]);cx.strokeStyle=DOR;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X(xp),Y(mode=='su'?2*w.A:w.A));cx.lineTo(X(xp),Y(mode=='su'?-2*w.A:-w.A));cx.stroke();cx.restore();
+cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2.5;cx.beginPath();cx.arc(X(xp),Y(v),9,0,7);cx.fill();cx.stroke()}}
+// wavelength ruler between two crests
+if($('#ruler').checked){cx.fillStyle=DBL;cx.font='800 13px Figtree';cx.textAlign='center';
+if(L<=XW*.95){const c1=((w.f*t-.25)*L)%L,a=c1<.2?c1+L:c1;if(a+L<=XW){const ry=mode=='lo'?ym+pyA*.97:Y(w.A*(mode=='su'?2:1))-16;arrow(X(a+L/2),ry,-L/2*pxm,0,DBL,'',2.5);arrow(X(a+L/2),ry,L/2*pxm,0,DBL,'',2.5);cx.fillText('λ = '+L.toFixed(2)+' m',X(a+L/2),ry-8)}}
+else{cx.textAlign='left';cx.fillText('λ = '+L.toFixed(1)+' m: longer than the 10 m shown',X(.3),24)}}
+// amplitude marker
+if(mode=='tr'){cx.fillStyle=DTL;cx.font='800 12px Figtree';cx.textAlign='left';arrow(X(XW)-10,ym,0,-w.A*pyA,DTL,'',2.5);cx.fillText('A',X(XW)-28,ym-w.A*pyA/2)}}
+function xp(n){clearLater();toLab();if($('#chal').classList.contains('on'))$('#chal').click();playing=true;$('#play').textContent='Pause';
+if(n==1){setMode('tr');setv({f:1,A:.5,v:3});pin=cur();setv({f:2});say('Pink dashed: 1 Hz, λ = 3 m. Orange: 2 Hz, λ = 1.5 m. Same rope, same speed, twice the frequency, half the wavelength.')}
+if(n==2){setMode('tr');setv({f:1,A:.5,v:2});pin=cur();setv({v:5});say('Pink dashed: slack rope, v = 2 m/s, λ = 2 m. Orange: tight rope, v = 5 m/s, λ = 5 m. Same shaking, longer waves.')}
+if(n==3){pin=null;setMode('tr');setv({f:1,A:.5,v:3});say('A rope wave: the bead moves up and down...');later(()=>{setMode('lo');say('Now the same wave on a spring: the bead moves back and forth along the spring. That is how sound travels.')},3500)}
+if(n==4){pin=null;setMode('su');setv({f:1,A:.4,v:3,ph:0});say('In step (0°): the waves add up to a wave twice as tall.');later(()=>{setv({ph:180});say('Half a cycle apart (180°): crest meets trough and they cancel. Flat rope!')},3500)}}
+function math(){const w=cur(),L=lam(w),ph=w.ph*Math.PI/180;
+$('#math').innerHTML=`Wavelength: λ = v / f = ${w.v.toFixed(1)} / ${w.f.toFixed(1)} = <b>${L.toFixed(2)} m</b><br>Period: T = 1 / f = 1 / ${w.f.toFixed(1)} = <b>${(1/w.f).toFixed(2)} s</b><br>Check: v = f λ = ${w.f.toFixed(1)} × ${L.toFixed(2)} = <b>${(w.f*L).toFixed(2)} m/s</b><br>Wave: y(x, t) = ${(w.A*100).toFixed(0)} cm × sin(2π(${w.f.toFixed(1)} t − x / ${L.toFixed(2)}))<br>Particle top speed: 2πfA = 2π × ${w.f.toFixed(1)} × ${w.A.toFixed(2)} = <b>${(2*Math.PI*w.f*w.A).toFixed(2)} m/s</b><br>Energy ∝ A² f²: compared with A = 50 cm, f = 1 Hz it is <b>×${((w.A/.5)**2*(w.f)**2).toFixed(2)}</b>`+(mode=='su'?`<br>Two waves ${w.ph}° apart: combined amplitude = 2A |cos(φ/2)| = <b>${(2*w.A*Math.abs(Math.cos(ph/2))*100).toFixed(0)} cm</b> <em>${w.ph%360==0?'(fully constructive)':w.ph==180?'(fully destructive)':''}</em>`:'')}
+setMode('tr');requestAnimationFrame(frame);
+
+const Q=[["A wave has frequency 2 Hz and wavelength 3 m. What is its speed?", ["0.67 m/s", "1.5 m/s", "5 m/s", "6 m/s"], 3, "v = f λ = 2 × 3 = 6 m/s."], ["On the same rope you double the frequency. The wavelength...", ["Doubles", "Halves", "Stays the same", "Becomes four times bigger"], 1, "Speed is fixed by the rope, so λ = v / f halves."], ["Sound in air is which kind of wave?", ["Transverse", "Longitudinal", "Neither", "Both at once"], 1, "Air molecules move back and forth along the direction the sound travels."], ["You double the amplitude of a wave. Its energy becomes...", ["The same", "Twice as much", "Four times as much", "Half as much"], 2, "Energy is proportional to amplitude squared: 2² = 4."], ["Two equal waves meet exactly half a cycle (180°) out of step. The result is...", ["Double height", "The same wave", "Flat: they cancel", "A faster wave"], 2, "Every crest meets a trough, so they add to zero. This is destructive interference."]];
+const QDONE="Wave master. Try matching the ghost wave.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

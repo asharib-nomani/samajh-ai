@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rocket and Escape Velocity</title>
+<meta name="description" content="Fire a rocket from different planets and find the speed needed to escape for good, or to stay in orbit.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🚀">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Fire rockets.<br>Break <span>free.</span></h1>
+<p>Launch from Earth, the Moon, Mars or Jupiter. Fall back, circle in orbit, or escape forever. It all comes down to speed.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start the countdown</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="planets"><button data-v="earth" class="on">Earth</button><button data-v="moon">Moon</button><button data-v="mars">Mars</button><button data-v="jup">Jupiter</button></div>
+<canvas id="cv" aria-label="Rocket launch and orbit simulation"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="sp">Launch speed <output id="spo"></output></label><input type="range" id="sp" min="0" max="150" step="1" value="80"></div>
+</div>
+<div class="row chips" id="dirs"><button data-v="up" class="on">Launch straight up</button><button data-v="side">Launch sideways (from a tall mountain)</button></div>
+<div class="tog">
+<label><input type="checkbox" id="keep" checked> Keep old paths</label>
+<label><input type="checkbox" id="vec" checked> Speed arrow</label>
+<label><input type="checkbox" id="ring" checked> Low-orbit ring</label>
+</div>
+<div class="row"><button class="go" id="launch">Launch</button><button id="clear">Clear paths</button><button id="chal">Mission challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Escape speed here</small><b id="sE">0</b></div>
+<div class="stat big"><small>Orbit speed here</small><b id="sO">0</b></div>
+<div class="stat big"><small>Prediction</small><b id="sP">-</b></div>
+<div class="stat"><small>Altitude now</small><b id="sA">0</b></div>
+<div class="stat"><small>Speed now</small><b id="sV">0</b></div>
+<div class="stat"><small>Flight time</small><b id="sT">0</b></div>
+<div class="stat"><small>Highest point</small><b id="sH">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the launch and fires for you. Old paths stay on screen so you can compare.</p>
+<div class="grid">
+<div class="card idea"><i>&#128163;</i><h3>Newton&#x27;s cannon</h3><p>Fire sideways faster and faster: crash, crash, circular orbit, ellipse, escape.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#127759;</i><h3>Same speed, four worlds</h3><p>11.2 km/s straight up from the Moon, Mars, Earth and Jupiter. Who escapes?</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#127919;</i><h3>Just under, just over</h3><p>97% and then 103% of escape speed, straight up. A tiny difference, a totally different fate.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#8599;&#65039;</i><h3>Up vs sideways</h3><p>The same 90% speed fired up and fired sideways. One falls back, one goes into orbit.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>Gravity gets weaker with distance: it falls off as 1 / r².</li>
+<li><b>Escape speed</b> is the launch speed needed to never fall back: <b>v<sub>esc</sub> = √(2gR) = √(2GM/R)</b>.</li>
+<li>Earth's escape speed is about 11.2 km/s, the Moon's only 2.4 km/s, Jupiter's 60 km/s.</li>
+<li>Escape speed does not depend on the rocket's mass. A pebble and a spaceship need the same speed.</li>
+<li>A circular orbit just above the surface needs <b>v<sub>orbit</sub> = √(gR)</b>, which is v<sub>esc</sub> / √2 ≈ 71% of escape speed.</li>
+<li>Between orbit speed and escape speed, the path is an ellipse that keeps coming back.</li>
+<li>Energy decides it: if ½v² − GM/R is negative the rocket is trapped; zero or more and it escapes.</li>
+<li>An orbit is free fall: the rocket keeps falling towards the planet but moves sideways fast enough to keep missing it.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>No air, no engine burn after launch, planets do not spin. Distances and times are to scale. Press Space to launch.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+
+
+const PL={earth:{n:'Earth',g:9.81,R:6371,c:'#4d8bff',c2:'#4f9d5c'},moon:{n:'Moon',g:1.62,R:1737,c:'#c9c9d2',c2:'#9c9ca8'},mars:{n:'Mars',g:3.71,R:3390,c:'#d0623a',c2:'#a8442a'},jup:{n:'Jupiter',g:24.79,R:69911,c:'#e0b27a',c2:'#b47c45'}};
+const GHOST=['#1fb5a8','#4d8bff','#ff8fab','#ffc93c','#b39ddb'];
+let seqEnd='',pl='earth',dir='up',paths=[],cur=null,tp=0,queue=[],view=2.5,last=0,mission=null,score=0;
+const stars=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*1.4+.4]);
+const P=()=>PL[pl];
+const vesc=p=>Math.sqrt(2*p.g*p.R*1000)/1000, vorb=p=>Math.sqrt(p.g*p.R*1000)/1000;
+// Units inside the simulation: lengths in planet radii, GM = 1, so surface escape speed = √2.
+function predict(pct,d){const r0=d=='up'?1:1.005,s=pct/100*Math.SQRT2,E=s*s/2-1/r0;if(s<=0)return'crash';if(E>=0)return'escape';if(d=='up')return'crash';const a=-1/(2*E),other=2*a-r0;return other<1?'crash':'orbit'}
+function simulate(pct,d){const r0=d=='up'?1:1.005,s=pct/100*Math.SQRT2;let x=0,y=r0,vx=d=='up'?0:s,vy=d=='up'?s:0,t=0;const pts=[[x,y,t,vx,vy]],res=predict(pct,d);
+const E=s*s/2-1/r0,Tor=res=='orbit'?2*Math.PI*Math.pow(-1/(2*E),1.5):Infinity;let maxr=r0,ax,ay,i=0;
+const acc=(x,y)=>{const r=Math.hypot(x,y),k=-1/(r*r*r);return[k*x,k*y]};[ax,ay]=acc(x,y);
+while(t<400){const r=Math.hypot(x,y),dt=Math.min(.01,.004*Math.pow(r,1.5));
+vx+=ax*dt/2;vy+=ay*dt/2;x+=vx*dt;y+=vy*dt;[ax,ay]=acc(x,y);vx+=ax*dt/2;vy+=ay*dt/2;t+=dt;const rn=Math.hypot(x,y);maxr=Math.max(maxr,rn);
+if(rn<1&&t>.01){const k=1/rn;x*=k;y*=k;pts.push([x,y,t,vx,vy]);break}
+if(++i%4==0)pts.push([x,y,t,vx,vy]);if(rn>30||t>Tor*1.01)break}
+if(s===0)pts.push([0,1,0.001,0,0]);return{pts,res,maxr,T:pts[pts.length-1][2],pct,d,pl}}
+function at(c,t){const a=c.pts;let i=0;while(i<a.length-2&&a[i+1][2]<t)i++;const u=a[i],w=a[i+1]||u,f=w[2]>u[2]?Math.min(1,(t-u[2])/(w[2]-u[2])):0;return u.map((q,j)=>q+(w[j]-q)*f)}
+const fmtT=s=>s<120?s.toFixed(0)+' s':s<7200?(s/60).toFixed(0)+' min':(s/3600).toFixed(1)+' h';
+const fmtKm=k=>k<10000?k.toFixed(0)+' km':(k/1000).toFixed(1)+' thousand km';
+const words={crash:'Falls back',orbit:'Orbit',escape:'Escapes'};
+function upd(){const p=P(),pct=val('sp'),v=pct/100*vesc(p);
+$('#spo').textContent=v.toFixed(2)+' km/s ('+pct+'%)';$('#sE').textContent=vesc(p).toFixed(1)+' km/s';$('#sO').textContent=vorb(p).toFixed(1)+' km/s';
+$('#sP').textContent=words[predict(pct,dir)];math()}
+$('#sp').addEventListener('input',upd);
+chipGroup('#planets',v=>{if(cur)return;clearLater();queue=[];pl=v;markChip('#planets',v);paths=[];upd()});
+chipGroup('#dirs',v=>{if(cur)return;dir=v;markChip('#dirs',v);upd()});
+function setCtl(o){if(o.pl){pl=o.pl;markChip('#planets',pl)}if(o.d){dir=o.d;markChip('#dirs',dir)}if(o.p!=null)$('#sp').value=o.p;upd()}
+function launch(){if(cur)return;if(!$('#keep').checked)paths=[];const c=simulate(val('sp'),dir);
+// Play the visible part of the flight in about 4.5 s.
+let tv=c.T;if(c.res=='escape'){const q=c.pts.find(q=>Math.hypot(q[0],q[1])>Math.max(view,3.2));if(q)tv=q[2]}
+c.tEnd=Math.min(c.T,tv*1.05);c.rate=c.tEnd/4.5;cur=c;tp=0;say('Launched at '+(c.pct/100*vesc(P())).toFixed(2)+' km/s '+(dir=='up'?'straight up':'sideways')+' from '+P().n+'...')}
+function landed(){const c=cur,p=P(),tsec=Math.sqrt(p.R*1000/p.g);paths.push(c);if(paths.length>5)paths.shift();cur=null;
+const hmax=(c.maxr-1)*p.R;let m;
+if(c.res=='crash')m='It fell back after '+fmtT(c.T*tsec)+(c.d=='up'?', reaching '+fmtKm(hmax)+' high.':'.');
+else if(c.res=='orbit')m='In orbit! One lap takes '+fmtT(c.T*tsec)+'. Highest point '+fmtKm(hmax)+'.';
+else m='Escaped! It will never come back. Total energy is positive.';
+if(mission)checkMission(c,hmax);else say(m);
+if(queue.length)later(next,700);else if(seqEnd){const e=seqEnd;seqEnd='';later(()=>say(e),1600)}}
+$('#launch').onclick=launch;$('#clear').onclick=()=>{paths=[];say('Paths cleared.')};
+function seq(list,base,end){clearLater();cur=null;paths=[];seqEnd=end||'';queue=list.slice();if(base)setCtl(base);next()}
+function next(){const o=queue.shift();if(!o)return;setCtl(o);if(o.m)say(o.m);later(launch,500)}
+onSpace(launch);
+
+/* ---------- missions ---------- */
+function newMission(){const kinds=['orbit','height','escape'],k=kinds[Math.floor(Math.random()*3)],ps=Object.keys(PL),p=ps[Math.floor(Math.random()*4)];setCtl({pl:p});paths=[];
+mission={k,p};if(k=='height'){mission.h=Math.round(PL[p].R*(.2+Math.random()*1.3)/100)*100}
+say('Mission: '+missionText());$('#score').textContent='Missions '+score}
+function missionText(){const n=PL[mission.p].n;return mission.k=='orbit'?'put a satellite into orbit around '+n+'.':mission.k=='height'?'from '+n+', go straight up and reach a highest point of '+mission.h.toLocaleString()+' km (within 10%).':'escape '+n+' using no more than 105% of its escape speed.'}
+function checkMission(c,hmax){let ok=false,why='';
+if(mission.k=='orbit'){ok=c.res=='orbit';why=c.res=='crash'?'It crashed. Go sideways and faster.':'It escaped. Go a bit slower.'}
+if(mission.k=='height'){ok=c.d=='up'&&c.res=='crash'&&Math.abs(hmax-mission.h)<=mission.h*.1;why=c.d!='up'?'This mission needs a straight-up launch.':c.res=='escape'?'Too fast: it escaped.':'Reached '+fmtKm(hmax)+'. '+(hmax<mission.h?'Go faster.':'Go slower.')}
+if(mission.k=='escape'){ok=c.res=='escape'&&c.pct<=105;why=c.res!='escape'?'It did not escape. Go faster.':'Escaped, but you used '+c.pct+'%. Try 105% or less.'}
+if(ok){score++;$('#score').textContent='Missions '+score;say('Mission complete! New mission coming...');later(newMission,2200)}else say('Not yet: '+why+' Mission: '+missionText())}
+$('#chal').onclick=()=>{if(mission){mission=null;$('#chal').classList.remove('on');$('#score').textContent='';say('Challenge off.')}else{$('#chal').classList.add('on');newMission()}};
+
+/* ---------- drawing ---------- */
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(cur){tp+=dt*cur.rate;if(tp>=cur.tEnd){tp=cur.tEnd;landed()}}if(W)draw();requestAnimationFrame(frame)}
+function draw(){const p=P();
+let want=2.2;[...paths,cur].forEach(c=>{if(!c||c.pl!=pl)return;want=Math.max(want,c.res=='escape'?3.4:Math.min(c.maxr*1.08,7))});view+=(want-view)*.08;
+const cxp=W/2,cyp=H*.56,k=Math.min(W,H*1.6)*.46/view,X=x=>cxp+x*k,Y=y=>cyp-y*k;
+cx.fillStyle='#101a33';cx.fillRect(0,0,W,H);cx.fillStyle='#fff';stars.forEach(s=>{cx.globalAlpha=.5;cx.fillRect(s[0]*W,s[1]*H,s[2],s[2])});cx.globalAlpha=1;
+if($('#ring').checked){cx.save();cx.setLineDash([4,7]);cx.lineWidth=1.5;cx.strokeStyle='rgba(255,201,60,.55)';cx.beginPath();cx.arc(cxp,cyp,1.005*k,0,7);cx.stroke();cx.restore()}
+// planet
+const gr=cx.createRadialGradient(cxp-k*.3,cyp-k*.35,k*.1,cxp,cyp,k);gr.addColorStop(0,p.c);gr.addColorStop(1,p.c2);cx.fillStyle=gr;cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(cxp,cyp,k,0,7);cx.fill();cx.stroke();
+if(pl=='jup'){cx.save();cx.beginPath();cx.arc(cxp,cyp,k,0,7);cx.clip();cx.strokeStyle='rgba(120,70,30,.35)';cx.lineWidth=k*.08;[-.5,-.2,.15,.45].forEach(b=>{cx.beginPath();cx.moveTo(cxp-k,cyp+b*k);cx.lineTo(cxp+k,cyp+b*k);cx.stroke()});cx.restore()}
+cx.fillStyle='#fff';cx.font='800 14px Figtree';cx.textAlign='center';cx.fillText(p.n,cxp,cyp+5);
+// launch pad / mountain
+if(dir=='side'){cx.fillStyle='#8b6b4a';cx.strokeStyle=INK;cx.lineWidth=2.5;cx.beginPath();cx.moveTo(X(-.09),Y(.996));cx.lineTo(X(0),Y(1.005)-10);cx.lineTo(X(.09),Y(.996));cx.closePath();cx.fill();cx.stroke()}
+const path=(c,col,w,al,tmax)=>{cx.save();cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=w;cx.beginPath();let first=true;for(const q of c.pts){if(q[2]>tmax)break;first?cx.moveTo(X(q[0]),Y(q[1])):cx.lineTo(X(q[0]),Y(q[1]));first=false}if(tmax<c.T){const q=at(c,tmax);cx.lineTo(X(q[0]),Y(q[1]))}cx.stroke();cx.restore()};
+paths.forEach((c,i)=>{if(c.pl==pl)path(c,GHOST[i%5],2.5,.75,Infinity)});
+let q;if(cur){path(cur,OR,3.5,1,tp);q=at(cur,tp)}else{const c=paths[paths.length-1];q=c&&c.pl==pl?c.pts[c.pts.length-1]:[0,dir=='up'?1:1.005,0,0,0]}
+// rocket
+const ang=cur&&Math.hypot(q[3],q[4])>1e-3?Math.atan2(-q[4],q[3]):(dir=='up'?-Math.PI/2:0),rx=X(q[0]),ry=Y(q[1]);
+cx.save();cx.translate(rx,ry);cx.rotate(ang);cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.moveTo(14,0);cx.lineTo(-8,-7);cx.lineTo(-4,0);cx.lineTo(-8,7);cx.closePath();cx.fill();cx.stroke();
+if(cur){cx.fillStyle=YL;cx.beginPath();cx.moveTo(-5,0);cx.lineTo(-14-Math.random()*6,-3);cx.lineTo(-14-Math.random()*6,3);cx.fill()}cx.restore();
+if(cur&&$('#vec').checked){const sp=Math.hypot(q[3],q[4]),L=Math.min(90,sp*50);if(L>6)arrow(rx,ry,q[3]/sp*L,-q[4]/sp*L,TL,'',3)}
+if(cur){const tsec=Math.sqrt(p.R*1000/p.g),vs=Math.sqrt(p.g*p.R*1000)/1000;$('#sA').textContent=fmtKm(Math.max(0,Math.hypot(q[0],q[1])-1)*p.R);$('#sV').textContent=(Math.hypot(q[3],q[4])*vs).toFixed(2)+' km/s';$('#sT').textContent=fmtT(q[2]*tsec);$('#sH').textContent=fmtKm((cur.pts.slice(0,1+cur.pts.findIndex(z=>z[2]>=tp)||cur.pts.length).reduce((m,z)=>Math.max(m,Math.hypot(z[0],z[1])),1)-1)*p.R)}
+// scale bar
+cx.fillStyle='#fff';cx.font='700 12px Figtree';cx.textAlign='left';cx.fillText(p.n+' radius = '+p.R.toLocaleString()+' km',12,H-14);
+}
+function xp(n){toLab();if(mission)$('#chal').click();
+if(n==1)seq([{p:50,m:'50%: crashes nearby'},{p:65,m:'65%: lands further round'},{p:70,m:'70%: just right for a circle'},{p:85,m:'85%: a stretched ellipse'},{p:101,m:'101%: gone for good'}],{pl:'earth',d:'side'},'Below 71%: crash. About 71%: circle. Between: ellipse. 100% and above: escape.');
+if(n==2){const ks=['moon','mars','earth','jup'];seq(ks.map(k=>({pl:k,p:Math.min(150,Math.round(11.2/vesc(PL[k])*100)),m:'11.2 km/s from '+PL[k].n+(11.2/vesc(PL[k])>1.5?' (capped at 150% of its escape speed, still way more than enough)':'')})),{d:'up'},'Result: it escapes the Moon, Mars and (just) Earth, but Jupiter pulls it back. Bigger, heavier planets need far more speed.');}
+if(n==3)seq([{p:97,m:'97% of escape speed...'},{p:103,m:'Now 103%...'}],{pl:'earth',d:'up'},'97% falls back, 103% escapes. Escape speed is a sharp line.');
+if(n==4)seq([{d:'up',m:'90%, straight up...'},{d:'side',m:'90%, sideways...'}],{pl:'earth',p:90},'Same speed, same energy. Straight up it falls back; sideways it keeps missing the planet: an orbit.');}
+function math(){const p=P(),pct=val('sp'),v=pct/100*vesc(p),ve=vesc(p),vo=vorb(p),gR=p.g*p.R*1000,E=(v*1000)**2/2-gR,hm=v<ve?p.R*v*v/(ve*ve-v*v):Infinity;
+$('#math').innerHTML=`Escape speed: v<sub>esc</sub> = √(2gR) = √(2 × ${p.g} × ${(p.R*1000).toLocaleString()} m) = <b>${ve.toFixed(2)} km/s</b><br>Orbit speed at the surface: v<sub>orbit</sub> = √(gR) = <b>${vo.toFixed(2)} km/s</b> (= v<sub>esc</sub> / √2)<br>Your speed: v = ${pct}% × ${ve.toFixed(2)} = <b>${v.toFixed(2)} km/s</b><br>Energy per kg: ½v² − gR = ${(((v*1000)**2/2)/1e6).toFixed(1)} − ${(gR/1e6).toFixed(1)} = <b>${(E/1e6).toFixed(1)} MJ/kg</b> → <em>${E>=0?'positive, so it escapes':'negative, so gravity wins in the end'}</em><br>Straight up, highest point: h = R v² / (v<sub>esc</sub>² − v²) = <b>${isFinite(hm)?fmtKm(hm):'no limit (escapes)'}</b>`}
+upd();requestAnimationFrame(frame);
+
+const Q=[["What is Earth's escape speed, roughly?", ["7.9 km/s", "11.2 km/s", "25 km/s", "300 km/s"], 1, "v_esc = √(2gR) = √(2 × 9.81 × 6 371 000) ≈ 11.2 km/s."], ["A rocket twice as heavy needs what escape speed?", ["Twice as much", "Half as much", "The same", "Four times as much"], 2, "Mass cancels out of the energy equation, so escape speed is the same for any rocket."], ["Why is the Moon's escape speed much smaller than Earth's?", ["The Moon has no air", "Smaller mass and radius give weaker gravity", "The Moon is closer to the Sun", "The Moon spins slower"], 1, "v_esc = √(2GM/R). The Moon has much less mass, so far less speed is needed."], ["Fired sideways at about 71% of escape speed, a rocket...", ["Crashes immediately", "Goes into a circular orbit", "Escapes forever", "Stops in mid-air"], 1, "v_orbit = v_esc / √2 ≈ 0.71 v_esc gives a circular orbit just above the surface."], ["A rocket launched straight up at 90% of escape speed will...", ["Escape", "Orbit", "Rise high, stop and fall back", "Hover"], 2, "Its total energy is still negative, so gravity eventually pulls it back down."]];
+const QDONE="Mission control is impressed. Try the mission challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>
