@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Newton's Laws of Motion</title>
+<meta name="description" content="Crash a cart, push blocks of different mass and launch skaters apart to see all three of Newton's laws in action.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🛒">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Shove things.<br>Learn <span>Newton.</span></h1>
+<p>Crash a cart, push blocks of different mass, and launch skaters apart. Three laws, three playgrounds, all hands-on.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start pushing</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+<div class="row" style="margin-top:2px">
+<button id="b1" class="on">1st law: Inertia</button><button id="b2">2nd law: F = ma</button><button id="b3">3rd law: Action and reaction</button>
+</div>
+<canvas id="cv" aria-label="Newton's laws simulation"></canvas>
+<div id="msg" aria-live="polite"></div>
+
+<div id="p1">
+<div class="ctl"><div><label for="mu1">Ground friction &mu; <output id="mu1o"></output></label><input type="range" id="mu1" min="0" max="0.5" step="0.01" value="0.05"></div></div>
+<div class="row"><button class="go" id="push1">Push cart</button><button id="brake1">Brake!</button><button id="reset1">Reset</button></div>
+<div class="stats">
+<div class="stat big"><small>Cart speed</small><b id="s1v">0</b></div>
+<div class="stat big"><small>Net force on cart</small><b id="s1f">0</b></div>
+<div class="stat"><small>Distance</small><b id="s1x">0</b></div>
+<div class="stat"><small>Passenger</small><b id="s1p">Seated</b></div>
+</div>
+</div>
+
+<div id="p2" hidden>
+<div class="ctl">
+<div><label for="m2F">Push force F <output id="m2Fo"></output></label><input type="range" id="m2F" min="5" max="60" value="30"></div>
+<div><label for="m2m">Mass m <output id="m2mo"></output></label><input type="range" id="m2m" min="2" max="20" value="5"></div>
+<div><label for="m2mu">Friction &mu; <output id="m2muo"></output></label><input type="range" id="m2mu" min="0" max="0.5" step="0.01" value="0"></div>
+</div>
+<div class="row"><button class="go" id="push2">Push for 3 s</button><button id="reset2">Reset</button><button id="chal">Target challenge</button><span id="score" style="font-weight:800"></span></div>
+<div class="stats">
+<div class="stat big"><small>Net force</small><b id="s2n">0</b></div>
+<div class="stat big"><small>Acceleration</small><b id="s2a">0</b></div>
+<div class="stat"><small>Speed now</small><b id="s2v">0</b></div>
+<div class="stat"><small>Distance</small><b id="s2x">0</b></div>
+<div class="stat" id="tt" hidden><small>Target acceleration</small><b id="s2t">0</b></div>
+</div>
+</div>
+
+<div id="p3" hidden>
+<div class="ctl">
+<div><label for="m3a">Skater A mass <output id="m3ao"></output></label><input type="range" id="m3a" min="20" max="100" step="5" value="40"></div>
+<div><label for="m3b">Skater B mass <output id="m3bo"></output></label><input type="range" id="m3b" min="20" max="100" step="5" value="80"></div>
+<div><label for="m3F">Push-off force <output id="m3Fo"></output></label><input type="range" id="m3F" min="40" max="200" step="5" value="120"></div>
+</div>
+<div class="row"><button class="go" id="push3">Push off!</button><button id="reset3">Reset</button></div>
+<div class="stats">
+<div class="stat big"><small>Force on A</small><b id="s3fa">0</b></div>
+<div class="stat big"><small>Force on B</small><b id="s3fb">0</b></div>
+<div class="stat"><small>Acceleration A / B</small><b id="s3a">0</b></div>
+<div class="stat"><small>Speed A / B</small><b id="s3v">0</b></div>
+<div class="stat"><small>Total momentum</small><b id="s3p">0</b></div>
+</div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets everything up and runs it for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#128652;</i><h3>Sudden stop</h3><p>The cart brakes hard. The passenger keeps going. That's inertia.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#9878;</i><h3>Double the mass</h3><p>Same 40 N push on 5 kg, then 10 kg. Acceleration halves.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#129482;</i><h3>Ice vs sandpaper</h3><p>Same push, no friction vs lots of friction. Why does the first never stop?</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#9971;</i><h3>Skater push-off</h3><p>Equal and opposite forces, but the lighter skater zooms away faster.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">Numbers from your current settings in all three labs.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li><b>1st law:</b> an object keeps its velocity (rest or constant speed in a line) unless a net force acts on it.</li>
+<li>Inertia is the resistance to change in motion. More mass means more inertia.</li>
+<li>Friction is a force. That's why things in daily life slow down on their own.</li>
+<li><b>2nd law: F = ma.</b> Net force makes mass accelerate. Acceleration = net force / mass.</li>
+<li>Same force, double the mass: half the acceleration. Unit of force: 1 N = 1 kg&middot;m/s&sup2;.</li>
+<li>Always use the <b>net</b> force: push minus friction (&mu;mg on level ground).</li>
+<li><b>3rd law:</b> forces come in pairs, equal in size and opposite in direction, on two different objects.</li>
+<li>Action-reaction pairs never cancel because they act on different objects. Total momentum stays constant.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Ideal physics: g = 9.8 m/s&sup2;, flat ground, no air resistance. Press Space for the main action.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W,H;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const v=id=>+$('#'+id).value,G=9.8,cols=['#ff6b35','#ffc93c','#1fb5a8','#ff8fab','#4d8bff'];
+let mode=1,last=0,chal=false,score=0,aT=0,okT=0,parts=[],c1,c2,c3,tmo=[];
+function r1(){c1={x:0,v:0,pv:0,o:0,fall:0,hit:0}}
+function r2(){c2={x:0,v:0,t:0,push:0,s:[]}}
+function r3(){c3={xa:-1.6,xb:1.6,va:0,vb:0,t:0,push:0}}
+function resetAll(){r1();r2();r3();parts=[]}
+resetAll();
+const msgs={1:'Push the cart, then try Brake! Watch the passenger.',2:'Set force, mass, and friction. Then push for 3 seconds.',3:'Two skaters on ice. Push off and compare their speeds.'};
+function setMode(m){tmo.forEach(clearTimeout);tmo=[];mode=m;[1,2,3].forEach(i=>{$('#p'+i).hidden=i!=m;$('#b'+i).classList.toggle('on',i==m)});resetAll();$('#msg').textContent=msgs[m];upd()}
+[1,2,3].forEach(i=>$('#b'+i).onclick=()=>setMode(i));
+function setv(o){for(const k in o)$('#'+k).value=o[k];upd()}
+const net2=()=>v('m2F')-v('m2mu')*v('m2m')*G;
+function upd(){
+$('#mu1o').textContent=v('mu1').toFixed(2);$('#m2Fo').textContent=v('m2F')+' N';$('#m2mo').textContent=v('m2m')+' kg';$('#m2muo').textContent=v('m2mu').toFixed(2);
+$('#m3ao').textContent=v('m3a')+' kg';$('#m3bo').textContent=v('m3b')+' kg';$('#m3Fo').textContent=v('m3F')+' N';
+$('#s3fa').textContent=v('m3F')+' N left';$('#s3fb').textContent=v('m3F')+' N right';
+$('#s3a').textContent=(v('m3F')/v('m3a')).toFixed(1)+' / '+(v('m3F')/v('m3b')).toFixed(1);
+const a=Math.max(0,net2())/v('m2m');$('#s2n').textContent=Math.max(0,net2()).toFixed(1)+' N';$('#s2a').textContent=a.toFixed(2)+' m/s\u00b2';
+if(mode==2&&chal&&!okT&&Math.abs(a-aT)<.25){okT=1;score++;$('#score').textContent='Solved '+score;$('#msg').textContent='Spot on! a = '+a.toFixed(2)+' m/s\u00b2. New target coming.';setTimeout(()=>{okT=0;newT()},1800)}
+math()}
+['mu1','m2F','m2m','m2mu','m3a','m3b','m3F'].forEach(i=>$('#'+i).addEventListener('input',upd));
+function newT(){aT=Math.round((2+Math.random()*8)*2)/2;$('#s2t').textContent=aT.toFixed(1)+' m/s\u00b2';$('#tt').hidden=false;$('#msg').textContent='Target: a = '+aT.toFixed(1)+' m/s\u00b2. Adjust force, mass, or friction.'}
+$('#chal').onclick=()=>{chal=!chal;$('#chal').classList.toggle('on',chal);$('#tt').hidden=!chal;if(chal)newT();else{$('#msg').textContent=msgs[2];$('#score').textContent=''}};
+function push1(){c1.v=Math.min(25,c1.v+3);if(c1.fall)return;$('#msg').textContent='Pushed! Notice the passenger leaning back: inertia.'}
+function brake1(){if(c1.v<.5)return;c1.v=0;$('#msg').textContent='Brake! The cart stops, the passenger keeps moving.'}
+function push2(){if(c2.push>0)return;c2.push=3;c2.t=0;c2.s=[];$('#msg').textContent='Pushing with '+v('m2F')+' N...'}
+function push3(){if(c3.push>0||c3.t>0)return;c3.push=.4;$('#msg').textContent='Equal and opposite forces. The lighter skater gains speed faster.'}
+$('#push1').onclick=push1;$('#brake1').onclick=brake1;$('#reset1').onclick=()=>{r1();upd()};
+$('#push2').onclick=push2;$('#reset2').onclick=()=>{r2();upd()};$('#push3').onclick=push3;$('#reset3').onclick=()=>{r3();upd()};
+addEventListener('keydown',e=>{if(e.code=='Space'&&!/INPUT|BUTTON/.test(e.target.tagName)||e.code=='Space'&&e.target.type=='range'){e.preventDefault();[0,push1,push2,push3][mode]()}});
+function xp(n){tmo.forEach(clearTimeout);tmo=[];const T=(f,ms)=>tmo.push(setTimeout(f,ms));$('#lab').scrollIntoView({behavior:'smooth'});
+if(n==1){setMode(1);setv({mu1:.05});T(push1,300);T(push1,1300);T(push1,2300);T(brake1,4300)}
+if(n==2){setMode(2);setv({m2F:40,m2m:5,m2mu:0});T(push2,300);T(()=>{r2();setv({m2m:10});push2()},4200)}
+if(n==3){setMode(1);setv({mu1:0});T(push1,300);T(push1,1300);T(()=>{r1();setv({mu1:.4});push1()},5000);T(push1,6000)}
+if(n==4){setMode(3);setv({m3a:40,m3b:80,m3F:120});T(push3,400)}}
+function arrow(x,y,dx,dy,c,l){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=4;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.fill();cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10);cx.restore()}
+function sky(){const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bfe6ff');g.addColorStop(1,'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function ground(x,pxm,gy){cx.fillStyle='#9aa3b2';cx.fillRect(0,gy,W,H-gy);cx.fillStyle='#14213d';cx.fillRect(0,gy,W,4);cx.font='600 12px Figtree';cx.textAlign='center';
+const cxm=W*.4;for(let m=Math.floor((x-cxm/pxm)/5)*5;m<x+(W-cxm)/pxm+5;m+=5){const sx=cxm+(m-x)*pxm;cx.fillRect(sx-1,gy,3,12);cx.fillStyle='#fff';cx.fillText(m+' m',sx,gy+28);cx.fillStyle='#14213d'}}
+function wheel(x,y,r){cx.fillStyle='#14213d';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.fillStyle='#ffc93c';cx.beginPath();cx.arc(x,y,r*.4,0,7);cx.fill()}
+function scene1(dt){const mu=v('mu1');
+if(c1.v>0)c1.v=Math.max(0,c1.v-mu*G*dt);c1.x+=c1.v*dt;
+if(!c1.fall){const d=c1.v-c1.pv;c1.pv+=Math.sign(d)*Math.min(Math.abs(d),8*dt);c1.o+=(c1.pv-c1.v)*dt;if(Math.abs(c1.o)>1){c1.fall=1;c1.hit=0}}
+else{c1.fall+=dt;c1.pv=Math.max(0,c1.pv-5*dt);c1.o+=(c1.pv-c1.v)*dt}
+sky();const pxm=36,gy=H*.72,x0=W*.4;ground(c1.x,pxm,gy);
+cx.save();cx.translate(x0,gy-18);cx.fillStyle='#4d8bff';cx.strokeStyle='#14213d';cx.lineWidth=3;cx.fillRect(-pxm,-34,pxm*2,34);cx.strokeRect(-pxm,-34,pxm*2,34);wheel(-pxm*.55,0,12);wheel(pxm*.55,0,12);cx.restore();
+const px=x0+c1.o*pxm,ft=Math.max(0,c1.fall-1);let py=gy-70;if(c1.fall)py=Math.min(gy-16,gy-70+ft*ft*500);
+cx.fillStyle='#ff6b35';cx.strokeStyle='#14213d';cx.lineWidth=3;cx.beginPath();cx.arc(px,py,16,0,7);cx.fill();cx.stroke();cx.fillStyle='#14213d';cx.fillRect(px-6,py-5,3,3);cx.fillRect(px+3,py-5,3,3);cx.fillRect(px-5,py+3,10,2);
+cx.textAlign='left';if(mu>0&&c1.v>0)arrow(x0,gy-70,-mu*10*G*1.3,0,'#c23b0c','friction '+(mu*10*G).toFixed(0)+' N');
+$('#s1v').textContent=c1.v.toFixed(1)+' m/s';$('#s1f').textContent=(c1.v>0&&mu>0?'-'+(mu*10*G).toFixed(0):'0')+' N';$('#s1x').textContent=c1.x.toFixed(1)+' m';
+$('#s1p').textContent=c1.fall?'Fell off!':Math.abs(c1.o)>.15?'Sliding':'Seated'}
+function scene2(dt){const F=v('m2F'),m=v('m2m'),mu=v('m2mu'),fr=mu*m*G;let n=0;
+if(c2.push>0){c2.push-=dt;if(c2.v>0||F>fr)n=F-fr}else if(c2.v>0)n=-fr;
+c2.v=Math.max(0,c2.v+n/m*dt);c2.x+=c2.v*dt;if(c2.t<8&&(c2.push>0||c2.v>0)){c2.t+=dt;if(!c2.s.length||c2.t-c2.s[c2.s.length-1][0]>.05)c2.s.push([c2.t,c2.v])}
+sky();const pxm=14,gy=H*.72,x0=W*.4;ground(c2.x,pxm,gy);const w=50+m*2.4,h=26+m*1.4;
+cx.fillStyle='#ff6b35';cx.strokeStyle='#14213d';cx.lineWidth=3;cx.fillRect(x0-w/2,gy-18-h,w,h);cx.strokeRect(x0-w/2,gy-18-h,w,h);wheel(x0-w*.3,gy-6,12);wheel(x0+w*.3,gy-6,12);
+cx.fillStyle='#fff';cx.font='800 15px Figtree';cx.textAlign='center';cx.fillText(m+' kg',x0,gy-18-h/2+5);
+if(c2.push>0)arrow(x0-w/2-F*1.6,gy-18-h/2,F*1.6,0,'#0d8a7f','F = '+F+' N');
+if(fr>0&&(c2.v>0||c2.push>0))arrow(x0+w/2+fr*1.6,gy-18-h/2,-fr*1.6,0,'#c23b0c','friction '+fr.toFixed(0)+' N');
+const gx=W-196,gy2=12;cx.fillStyle='#fff';cx.strokeStyle='#14213d';cx.lineWidth=2.5;cx.fillRect(gx,gy2,184,96);cx.strokeRect(gx,gy2,184,96);cx.fillStyle='#14213d';cx.font='700 11px Figtree';cx.textAlign='left';cx.fillText('speed vs time',gx+8,gy2+14);
+const vm=Math.max(5,...c2.s.map(q=>q[1]))*1.1;cx.strokeStyle='#ff6b35';cx.lineWidth=3;cx.beginPath();c2.s.forEach((q,i)=>{const X=gx+8+q[0]/8*168,Y=gy2+88-q[1]/vm*62;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();
+$('#s2v').textContent=c2.v.toFixed(1)+' m/s';$('#s2x').textContent=c2.x.toFixed(1)+' m'}
+function scene3(dt){const F=v('m3F'),ma=v('m3a'),mb=v('m3b');
+if(c3.push>0){c3.push-=dt;c3.va-=F/ma*dt;c3.vb+=F/mb*dt;c3.t+=dt}else if(c3.t>0)c3.t+=dt;
+c3.xa+=c3.va*dt;c3.xb+=c3.vb*dt;if(c3.t>5)c3.t=0,c3.push=0;
+const g=cx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e4f7ff');g.addColorStop(1,'#bfe6ff');cx.fillStyle=g;cx.fillRect(0,0,W,H);
+cx.strokeStyle='rgba(20,33,61,.12)';cx.lineWidth=2;for(let i=1;i<8;i++){cx.beginPath();cx.moveTo(0,H*i/8);cx.lineTo(W,H*i/8);cx.stroke()}
+const pxm=W/22,cy=H*.5,X=m=>W/2+m*pxm;
+[[c3.xa,ma,'#4d8bff','A'],[c3.xb,mb,'#ff6b35','B']].forEach(([x,m,c,l])=>{const r=14+m*.28;cx.fillStyle=c;cx.strokeStyle='#14213d';cx.lineWidth=3;cx.beginPath();cx.arc(X(x),cy,r,0,7);cx.fill();cx.stroke();cx.fillStyle='#fff';cx.font='800 14px Figtree';cx.textAlign='center';cx.fillText(l+' '+m+' kg',X(x),cy+5)});
+if(c3.push>0){arrow(X(c3.xa)-20,cy-60,-F*.7,0,'#0d8a7f','F on A = '+F+' N');arrow(X(c3.xb)+20,cy-60,F*.7,0,'#c23b0c','F on B = '+F+' N')}
+else if(c3.t>0){cx.fillStyle='#14213d';cx.font='700 13px Figtree';cx.textAlign='center';cx.fillText('Forces ended. No net force, so each skater glides at constant speed (1st law).',W/2,H-26)}
+$('#s3v').textContent=Math.abs(c3.va).toFixed(1)+' / '+c3.vb.toFixed(1)+' m/s';$('#s3p').textContent=(ma*c3.va+mb*c3.vb).toFixed(0)+' kg\u00b7m/s'}
+function frame(now){const dt=Math.min(.04,(now-last)/1000||0);last=now;[0,scene1,scene2,scene3][mode](dt);requestAnimationFrame(frame)}
+function math(){const m=v('m2m'),F=v('m2F'),mu=v('m2mu'),fr=mu*m*G,n=Math.max(0,F-fr),ma=v('m3a'),mb=v('m3b'),f=v('m3F');
+$('#math').innerHTML=`<b>1st law</b><br>Friction on the cart = &mu;mg = ${v('mu1').toFixed(2)} &times; 10 &times; 9.8 = <em>${(v('mu1')*98).toFixed(1)} N</em>${v('mu1')==0?' &rarr; zero net force, so speed never changes':''}<br><b>2nd law</b><br>a = (F &minus; &mu;mg) / m = (${F} &minus; ${fr.toFixed(1)}) / ${m} = <em>${(n/m).toFixed(2)} m/s&sup2;</em><br>After 3 s: v = at = <em>${(3*n/m).toFixed(1)} m/s</em>, distance = &frac12;at&sup2; = <em>${(4.5*n/m).toFixed(1)} m</em><br><b>3rd law</b><br>Force on A = force on B = <em>${f} N</em><br>a<sub>A</sub> = F/m = ${f}/${ma} = <em>${(f/ma).toFixed(2)} m/s&sup2;</em>, a<sub>B</sub> = ${f}/${mb} = <em>${(f/mb).toFixed(2)} m/s&sup2;</em><br>Momentum: m<sub>A</sub>v<sub>A</sub> + m<sub>B</sub>v<sub>B</sub> stays <em>0</em>`}
+const Q=[['A puck slides on frictionless ice at a constant speed. What is the net force on it?',['Forward and constant','Zero','Equal to its weight','Increasing'],1,'1st law: constant velocity means zero net force. No force is needed to keep it moving.'],
+['A 20 N net force acts on a 4 kg block. What is its acceleration?',['0.2 m/s\u00b2','5 m/s\u00b2','16 m/s\u00b2','80 m/s\u00b2'],1,'a = F / m = 20 / 4 = 5 m/s\u00b2.'],
+['The same force acts on a mass, then on double that mass. The acceleration becomes...',['Double','The same','Half','A quarter'],2,'a = F / m. Double the mass, half the acceleration.'],
+['Earth pulls you down with 600 N. How hard do you pull Earth up?',['0 N','Much less than 600 N','600 N','Much more than 600 N'],2,'3rd law: the pair is always equal in size, opposite in direction.'],
+['Two skaters push off each other. Why does the lighter one end up faster?',['It gets a bigger force','It gets a smaller force','Same force, smaller mass, bigger acceleration','Ice favors it'],2,'Forces are equal. a = F / m, so smaller mass means larger acceleration.']];
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?'Newton would be proud. Try the target challenge.':'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();setMode(1);requestAnimationFrame(frame);
+</script>
+</body>
+</html>
