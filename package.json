@@ -1,0 +1,15 @@
+{
+  "name": "samajh-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Samajh AI: free interactive physics labs for students.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "preview": "node serve.mjs",
+    "dev": "node build.mjs && node serve.mjs"
+  }
+}

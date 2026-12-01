@@ -1,0 +1,75 @@
+import { esc } from "./util.js";
+
+const NAV = [
+  { href: "/labs/", label: "Labs" },
+  { href: "/about/", label: "About" },
+  { href: "/contact/", label: "Contact" },
+];
+
+/** Builds the head, header and footer around a page body. */
+export function layout({ site, path, title, description, body, scripts = [], noindex = false }) {
+  const fullTitle = path === "/" ? title : `${title} | Samajh AI`;
+  const url = site + path;
+  const ogImage = `${site}/assets/img/og-image.png`;
+  const year = new Date().getFullYear();
+
+  // A nav item is current when the page lives under its section (so /labs/torque/ highlights Labs).
+  const navItems = NAV.map((item) => {
+    const current = path.startsWith(item.href) ? ' aria-current="page"' : "";
+    return `<li><a class="nav-link" href="${item.href}"${current}>${item.label}</a></li>`;
+  }).join("");
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(fullTitle)}</title>
+<meta name="description" content="${esc(description)}">
+${noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${esc(url)}">`}
+<meta name="theme-color" content="#FBF8EF">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Samajh AI">
+<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:description" content="${esc(description)}">
+<meta property="og:url" content="${esc(url)}">
+<meta property="og:image" content="${esc(ogImage)}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&amp;display=swap">
+<link rel="stylesheet" href="/assets/css/design.css">
+<script type="module" src="/assets/js/site.js"></script>
+${scripts.map((s) => `<script type="module" src="${s}"></script>`).join("\n")}
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="logo" href="/" aria-label="Samajh AI home">Samajh <span class="logo-ai">AI</span></a>
+    <button class="nav-toggle btn btn-sm" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      <ul class="nav-list">${navItems}</ul>
+    </nav>
+  </div>
+</header>
+<main id="main">
+${body}
+</main>
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <p>&copy; <span data-year>${year}</span> Samajh AI. Built for curious students.</p>
+    <ul class="footer-links">
+      <li><a href="/labs/">Labs</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+  </div>
+</footer>
+</body>
+</html>
+`;
+}
