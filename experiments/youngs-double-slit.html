@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Young's Double Slit</title>
+<meta name="description" content="Shine light through two slits, change the wavelength and slit gap, and watch bright and dark fringes form.">
+<meta name="lab:category" content="Optics">
+<meta name="lab:emoji" content="🌈">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button:disabled{cursor:default}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink);touch-action:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.chips button{padding:6px 12px;font-size:14px}
+.chips i{display:inline-block;width:11px;height:11px;border-radius:50%;border:1.5px solid var(--ink);margin-right:6px;vertical-align:-1px;font-style:normal}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 22px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:4px 4px 0}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:4px}
+.tog label{cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:var(--tl);font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:0;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Two slits.<br>One <span>big idea.</span></h1>
+<p>Shine light through two tiny gaps, watch the waves overlap, and see why the screen shows stripes instead of two bright lines.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Switch on the light</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+<canvas id="cv" aria-label="Double slit simulation: waves from two slits overlap and make bright and dark fringes on a screen"></canvas>
+<div id="msg" aria-live="polite">Light is on. Move the sliders, click the screen to probe a point, or press Space to fire single photons.</div>
+<div class="ctl">
+<div><label for="l">Wavelength λ <output id="lo">532 nm</output></label><input type="range" id="l" min="380" max="750" value="532"></div>
+<div><label for="d">Slit separation d <output id="do">0.25 mm</output></label><input type="range" id="d" min="0.1" max="0.8" step="0.01" value="0.25"></div>
+<div><label for="D">Screen distance D <output id="Do">1.0 m</output></label><input type="range" id="D" min="0.5" max="3" step="0.1" value="1"></div>
+<div><label for="a">Slit width a <output id="ao">0.05 mm</output></label><input type="range" id="a" min="0.02" max="0.1" step="0.01" value="0.05"></div>
+</div>
+<div class="row chips" id="cols">
+<button data-c="405"><i style="background:#8a2be2"></i>Violet 405</button><button data-c="450"><i style="background:#2f5fff"></i>Blue 450</button><button data-c="532" class="on"><i style="background:#3fd23f"></i>Green 532</button><button data-c="589"><i style="background:#ffd400"></i>Yellow 589</button><button data-c="650"><i style="background:#ff2a1a"></i>Red 650</button><button data-c="w"><i style="background:#fff"></i>White light</button>
+</div>
+<div class="tog">
+<label><input type="checkbox" id="waves" checked> Show waves</label>
+<label><input type="checkbox" id="graph" checked> Brightness graph</label>
+<label><input type="checkbox" id="one"> Cover one slit</label>
+<label><input type="checkbox" id="slow"> Slow waves</label>
+</div>
+<div class="row">
+<button class="go" id="fire">Fire photons</button>
+<button id="pin">Pin pattern</button>
+<button id="clear">Clear</button>
+<button id="chal">Fringe challenge</button>
+<span id="score" style="align-self:center;font-weight:800"></span>
+</div>
+<div class="stats">
+<div class="stat big"><small>Fringe width β</small><b id="sB">0</b></div>
+<div class="stat big"><small>Path difference at probe</small><b id="sP">0</b></div>
+<div class="stat big"><small>Brightness at probe</small><b id="sI">0</b></div>
+<div class="stat"><small>Probe position y</small><b id="sY">0</b></div>
+<div class="stat"><small>Fringe at probe</small><b id="sO">0</b></div>
+<div class="stat"><small>Photons landed</small><b id="sN">0</b></div>
+<div class="stat"><small>Colour</small><b id="sC">Green</b></div>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets the lab up for you. Pinned patterns stay on the graph as dashed curves so you can compare.</p>
+<div class="grid">
+<div class="card idea"><i>&#127752;</i><h3>Red vs violet</h3><p>Same slits, two colours. Longer wavelength spreads the fringes wider.</p><button onclick="seq([{l:650,D:1,d:.25,a:.05,one:false,pin:1,m:'Red light, 650 nm. Pinned.'},{l:405,pin:1,m:'Now violet, 405 nm. Compare the dashed curves.'}],'Red fringes are wider than violet. β grows with λ.')">Run it</button></div>
+<div class="card idea"><i>&#8596;&#65039;</i><h3>Squeeze the slits</h3><p>Move the slits closer together, from 0.5 mm to 0.15 mm, and watch the fringes spread out.</p><button onclick="seq([{l:532,D:1,a:.03,d:.5,one:false,pin:1,m:'Slits 0.50 mm apart.'},{d:.25,pin:1,m:'Slits 0.25 mm apart.'},{d:.15,m:'Slits 0.15 mm apart.'}],'Halve d and β doubles. Closer slits give wider fringes.')">Run it</button></div>
+<div class="card idea"><i>&#128584;</i><h3>Cover one slit</h3><p>Block one slit. The stripes vanish and only a wide, dim glow is left.</p><button onclick="seq([{l:532,D:1,d:.25,a:.05,one:false,pin:1,m:'Both slits open. Pinned.'},{one:true,m:'One slit covered.'}],'No second wave, nothing to interfere with. Stripes gone, only the single-slit glow (¼ as bright).')">Run it</button></div>
+<div class="card idea"><i>&#10024;</i><h3>One photon at a time</h3><p>Send light one particle at a time. Random dots slowly build the same stripes.</p><button onclick="photonRun()">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current sliders and probe. Move anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card" style="padding:22px">
+<li>Light from the two slits overlaps. Where crests meet crests the screen is bright; where crests meet troughs it is dark.</li>
+<li>Bright fringe when the path difference is a whole number of wavelengths: <b>Δ = nλ</b>.</li>
+<li>Dark fringe when the path difference is a half-odd number of wavelengths: <b>Δ = (n + ½)λ</b>.</li>
+<li>Path difference at height y on the screen: <b>Δ = d·y / D</b> (small angles).</li>
+<li>Fringe width: <b>β = λD / d</b>. Fringes are equally spaced.</li>
+<li>Wider fringes: longer λ, bigger D, or smaller d. Doubling d halves β.</li>
+<li>White light gives a white central fringe with coloured edges, because every colour has its own β.</li>
+<li>Even one photon at a time builds the same pattern. Each photon behaves as a wave through both slits.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Assumes coherent light, small angles (y ≪ D) and a distant screen. The wave view is not to scale; the screen and numbers are. Space fires photons, ↑ ↓ move the probe, ← → change the wavelength.</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d'),fc=document.createElement('canvas'),fx=fc.getContext('2d'),CELL=4;let W,H;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0);fc.width=Math.ceil(W/CELL);fc.height=Math.ceil(H/CELL)}
+addEventListener('resize',rs);rs();
+
+const st={l:532,d:.25,D:1,a:.05,one:false,white:false};
+const WL=[410,450,490,530,570,610,650,690],YM=15;
+let ghosts=[],photons=[],firing=false,probe=2.13,t=0,last=0,tgt=null,score=0,streak=0,busy=false;
+
+function rgb(l){let r=0,g=0,b=0;
+if(l<440){r=(440-l)/60;b=1}else if(l<490){g=(l-440)/50;b=1}else if(l<510){g=1;b=(510-l)/20}else if(l<580){r=(l-510)/70;g=1}else if(l<645){r=1;g=(645-l)/65}else r=1;
+const f=l<420?.3+.7*(l-380)/40:l>700?.3+.7*(750-l)/50:1;return[r,g,b].map(c=>Math.round(255*Math.pow(Math.max(0,c*f),.8)))}
+const WRGB=WL.map(rgb),NORM=[0,1,2].map(c=>WRGB.reduce((s,q)=>s+q[c],0)/255);
+const cs=c=>`rgb(${c[0]|0},${c[1]|0},${c[2]|0})`;
+const colName=l=>l<450?'Violet':l<495?'Blue':l<570?'Green':l<590?'Yellow':l<620?'Orange':'Red';
+
+/* physics: y in mm, λ in nm, d and a in mm, D in m */
+function I1(y,l,p){const k=Math.PI*1e3*y/(l*p.D),b=k*p.a,s=Math.abs(b)<1e-9?1:Math.sin(b)/b,env=s*s;return p.one?env/4:Math.cos(k*p.d)**2*env}
+function I(y,p){if(!p.white)return I1(y,p.l,p);let s=0;for(const l of WL)s+=I1(y,l,p);return s/WL.length}
+function Irgb(y,p){if(!p.white){const v=Math.pow(I1(y,p.l,p),.7);return rgb(p.l).map(c=>c*v)}
+const o=[0,0,0];WL.forEach((l,i)=>{const v=I1(y,l,p);for(let c=0;c<3;c++)o[c]+=v*WRGB[i][c]});return o.map((v,c)=>255*Math.pow(Math.min(1,v/255/NORM[c]),.7))}
+const lamOf=p=>p.white?550:p.l;
+const beta=p=>lamOf(p)*p.D/p.d*1e-3;
+const pathL=p=>p.d*probe/(lamOf(p)*p.D)*1e3;
+function sample(p){const mx=p.one?.25:1;for(let i=0;i<400;i++){const l=p.white?WL[Math.random()*WL.length|0]:p.l,y=(Math.random()*2-1)*YM;if(Math.random()*mx<I1(y,l,p))return{y,c:cs(rgb(l)),x:Math.random()}}return null}
+function measured(p){const b=beta(p),mn=(lo,hi)=>{let v0=9,at=lo;for(let y=lo;y<=hi;y+=b/4000){const v=I(y,p);if(v<v0){v0=v;at=y}}return at};return mn(1.25*b,1.75*b)-mn(.25*b,.75*b)}
+
+function upd(){st.l=+$('#l').value;st.d=+$('#d').value;st.D=+$('#D').value;st.a=+$('#a').value;st.one=$('#one').checked;
+$('#lo').textContent=st.white?'white':st.l+' nm';$('#do').textContent=st.d.toFixed(2)+' mm';$('#Do').textContent=st.D.toFixed(1)+' m';$('#ao').textContent=st.a.toFixed(2)+' mm';
+$('#l').disabled=false;
+$$('#cols button').forEach(b=>b.classList.toggle('on',b.dataset.c=='w'?st.white:(!st.white&&+b.dataset.c==st.l)));
+stats();math()}
+function stats(){const p=st,dl=pathL(p),Ip=I(probe,p),I0=I(0,p)||1;
+$('#sB').textContent=beta(p).toFixed(2)+' mm';$('#sP').textContent=p.one?'n/a':dl.toFixed(2)+' λ';
+$('#sI').textContent=Math.round(Ip/I0*100)+'%';
+$('#sY').textContent=probe.toFixed(2)+' mm';
+const r=Math.round(dl),h=Math.abs(dl-Math.floor(dl)-.5);
+$('#sO').textContent=p.one?'none':Math.abs(dl-r)<.1?(r==0?'Central bright':'Bright #'+Math.abs(r)):h<.1?'Dark':'In between';
+$('#sN').textContent=photons.length;$('#sC').textContent=p.white?'White':colName(p.l)}
+['#l','#d','#D','#a'].forEach(s=>{$(s).addEventListener('input',()=>{if(s=='#l')st.white=false;photons=[];upd()});$(s).addEventListener('change',check)});
+$('#one').addEventListener('change',()=>{photons=[];upd()});
+$$('#cols button').forEach(b=>b.onclick=()=>{if(b.dataset.c=='w')st.white=true;else{st.white=false;$('#l').value=b.dataset.c}photons=[];upd();check()});
+
+const say=m=>$('#msg').textContent=m;
+function startFire(){firing=true;$('#fire').textContent='Stop photons';say('Photons are landing one at a time. Each one hits a single random spot. Watch where they pile up.')}
+function stopFire(m){firing=false;$('#fire').textContent='Fire photons';if(m)say(m)}
+$('#fire').onclick=()=>firing?stopFire('Paused at '+photons.length+' photons.'):startFire();
+$('#pin').onclick=()=>{pin();say('Pattern pinned as a dashed curve. Change a slider to compare.')};
+$('#clear').onclick=()=>{ghosts=[];photons=[];stopFire('Cleared. The live pattern is back.');stats()};
+function pin(){const c=st.white?[20,33,61]:rgb(st.l).map(v=>v*.8);ghosts.push({...st,c:cs(c)});if(ghosts.length>4)ghosts.shift()}
+
+function setCtl(o){if(o.l!=null){$('#l').value=o.l;st.white=false}if(o.w)st.white=true;if(o.d!=null)$('#d').value=o.d;if(o.D!=null)$('#D').value=o.D;if(o.a!=null)$('#a').value=o.a;if(o.one!=null)$('#one').checked=o.one;photons=[];upd()}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function seq(steps,end){if(busy)return;busy=true;stopFire();ghosts=[];for(const s of steps){setCtl(s);if(s.m)say(s.m);await sleep(1300);if(s.pin)pin()}busy=false;if(end)say(end)}
+function photonRun(){if(busy)return;ghosts=[];setCtl({l:532,d:.25,D:1,a:.05,one:false});probe=beta(st);startFire()}
+
+$('#chal').onclick=()=>{if(tgt){tgt=null;$('#chal').classList.remove('on');$('#score').textContent='';say('Challenge off.')}else{$('#chal').classList.add('on');newT()}};
+function newT(){let n;do{n=(Math.round(Math.random()*10)+2)/2}while(Math.abs(beta(st)-n)/n<.15);tgt=n;
+$('#score').textContent='Score '+score+'  Streak '+streak;say('Make the fringes exactly '+n.toFixed(1)+' mm apart. Orange marks show where the bright fringes should land.')}
+function check(){if(!tgt||busy)return;const b=beta(st),e=(b-tgt)/tgt;
+if(Math.abs(e)<=.03){const p=100+streak*25;score+=p;streak++;say('Spot on! β = '+b.toFixed(2)+' mm. +'+p+' points. New target placed.');$('#score').textContent='Score '+score+'  Streak '+streak;setTimeout(newT,1400)}
+else{streak=0;$('#score').textContent='Score '+score+'  Streak 0';say(e>0?'Too wide (β = '+b.toFixed(2)+' mm). Try bluer light, slits further apart, or a closer screen.':'Too narrow (β = '+b.toFixed(2)+' mm). Try redder light, slits closer together, or a further screen.')}}
+
+/* probe by click / drag on screen or graph */
+let drag=false;const top_=26;
+function setProbe(e){const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<W*.6)return false;const bot=H-12,ym=(top_+bot)/2,hh=(bot-top_)/2;probe=Math.max(-YM,Math.min(YM,Math.round((ym-y)/hh*YM*100)/100));stats();math();return true}
+cv.addEventListener('pointerdown',e=>{drag=setProbe(e)});addEventListener('pointermove',e=>{if(drag)setProbe(e)});addEventListener('pointerup',()=>drag=false);
+
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;t+=dt*($('#slow').checked?.25:1);
+if(firing){const n=Math.min(40,1+(photons.length/60|0));for(let i=0;i<n;i++){const q=sample(st);if(q)photons.push(q)}if(photons.length>=6000)stopFire('6000 photons landed. Every dot was a single particle, yet together they make the stripes.');$('#sN').textContent=photons.length}
+const wx=W*.6,s0=W*.625,s1=W*.735,g0=W*.755,g1=W-10,yc=H/2,bx=W*.17,lx=W*.085,bot=H-12,ym=(top_+bot)/2,hh=(bot-top_)/2,Ys=y=>ym-y/YM*hh;
+const lc=st.white?[255,200,90]:rgb(st.l),lv=lamOf(st),lam=7+(lv-380)/370*13,dv=Math.min(H*.5,24+(st.d-.1)/.7*H*.42),gv=3+(st.a-.02)/.08*8,y1=yc-dv/2,y2=yc+dv/2;
+cx.fillStyle='#fbf8ef';cx.fillRect(0,0,W,H);
+cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<wx;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(wx,y);cx.stroke()}
+/* wave field */
+if($('#waves').checked){const fw=fc.width,fh=fc.height,img=fx.createImageData(fw,fh),D=img.data,k=2*Math.PI/lam,w=t*7,P=[251,248,239];
+for(let j=0;j<fh;j++){const y=j*CELL+CELL/2;for(let i=0;i<fw;i++){const x=i*CELL+CELL/2;let A=null;
+if(x>lx&&x<bx){if(Math.abs(y-yc)<Math.max(dv/2+18,H*.3))A=Math.cos(k*(x-bx)-w)}
+else if(x>=bx+4&&x<wx){const r1=Math.hypot(x-bx,y-y1);A=st.one?Math.cos(k*r1-w):(Math.cos(k*r1-w)+Math.cos(k*Math.hypot(x-bx,y-y2)-w))/2}
+const o=(j*fw+i)*4;if(A===null){D[o+3]=0;continue}const s=(A+1)/2*.85;D[o]=P[0]+(lc[0]-P[0])*s;D[o+1]=P[1]+(lc[1]-P[1])*s;D[o+2]=P[2]+(lc[2]-P[2])*s;D[o+3]=255}}
+fx.putImageData(img,0,0);cx.imageSmoothingEnabled=true;cx.save();cx.beginPath();cx.rect(0,0,wx,H);cx.clip();cx.drawImage(fc,0,0,fw*CELL,fh*CELL);cx.restore()}
+/* laser */
+cx.fillStyle='#ff6b35';cx.strokeStyle='#14213d';cx.lineWidth=2.5;cx.beginPath();cx.roundRect(W*.012,yc-15,lx-W*.012,30,6);cx.fill();cx.stroke();
+cx.fillStyle='#14213d';cx.fillRect(lx-7,yc-6,7,12);cx.fillStyle='#ffc93c';cx.fillRect(W*.012+8,yc-4,14,8);
+/* barrier */
+cx.fillStyle='#14213d';cx.fillRect(bx-4,0,8,y1-gv/2);cx.fillRect(bx-4,y1+gv/2,8,(y2-gv/2)-(y1+gv/2));cx.fillRect(bx-4,y2+gv/2,8,H-(y2+gv/2));
+if(st.one){cx.fillStyle='#ffc93c';cx.lineWidth=2;cx.fillRect(bx-8,y2-gv/2-5,16,gv+10);cx.strokeRect(bx-8,y2-gv/2-5,16,gv+10)}
+/* visual screen line */
+cx.fillStyle='#14213d';cx.fillRect(wx-2,0,4,H);
+/* probe rays in wave view (same path difference, visual scale) */
+{const dl=pathL(st),yv=dl*lam*(wx-bx)/dv;
+if(Math.abs(yv)<H/2-8){const py=yc-yv;cx.lineWidth=2.5;cx.setLineDash([]);
+cx.strokeStyle='#1fb5a8';cx.beginPath();cx.moveTo(bx,y1);cx.lineTo(wx,py);cx.stroke();
+if(!st.one){cx.strokeStyle='#4d8bff';cx.beginPath();cx.moveTo(bx,y2);cx.lineTo(wx,py);cx.stroke()}
+cx.fillStyle='#ff6b35';cx.strokeStyle='#14213d';cx.beginPath();cx.arc(wx,py,7,0,7);cx.fill();cx.stroke();
+cx.font='700 12px Figtree';cx.textAlign='right';cx.fillStyle='#14213d';cx.fillText(st.one?'one path only':'Δ = '+dl.toFixed(2)+' λ',wx-12,py<24?py+20:py-10)}
+else{cx.font='700 12px Figtree';cx.textAlign='right';cx.fillStyle='#14213d';cx.fillText('probe beyond view '+(yv>0?'↑':'↓'),wx-10,yv>0?16:H-8)}}
+cx.font='700 11px Figtree';cx.textAlign='left';cx.fillStyle='#14213d';cx.fillText(W<520?'not to scale':'WAVE VIEW · not to scale',10,18);
+/* screen strip */
+cx.fillStyle='#14213d';cx.beginPath();cx.roundRect(s0,top_-4,s1-s0,bot-top_+8,6);cx.fill();
+const sw=s1-s0-6;
+if(!photons.length){for(let py=top_;py<bot;py++){const y=(ym-py)/hh*YM;cx.fillStyle=cs(Irgb(y,st));cx.fillRect(s0+3,py,sw,1)}}
+else{photons.forEach(q=>{cx.fillStyle=q.c;cx.fillRect(s0+3+q.x*(sw-2),Ys(q.y)-1,2,2)})}
+cx.fillStyle='#14213d';cx.font='700 11px Figtree';cx.textAlign='center';cx.fillText('SCREEN',(s0+s1)/2,16);
+/* challenge targets */
+if(tgt){cx.fillStyle='#ff6b35';for(let n=-Math.floor(YM/tgt);n<=Math.floor(YM/tgt);n++){const y=Ys(n*tgt);cx.fillRect(s0-9,y-2,8,4);cx.fillRect(s1+1,y-2,8,4)}}
+/* brightness graph */
+cx.fillStyle='#14213d';cx.textAlign='left';if(W>=520)cx.fillText('BRIGHTNESS',g0,16);
+cx.strokeStyle='rgba(20,33,61,.25)';cx.lineWidth=1;cx.beginPath();cx.moveTo(g0,top_);cx.lineTo(g0,bot);cx.stroke();
+cx.textAlign='right';cx.font='600 10px Figtree';for(let m=-YM+(W<520?5:0);m<=YM;m+=W<520?10:5){const y=Ys(m);cx.fillRect(g1-4,y,4,1);cx.fillText(m+' mm',g1-6,y+3)}
+const gw=(g1-g0)*.7,curve=(p)=>{cx.beginPath();for(let py=top_;py<=bot;py+=2){const y=(ym-py)/hh*YM,x=g0+I(y,p)*gw;py==top_?cx.moveTo(x,py):cx.lineTo(x,py)}};
+if($('#graph').checked){ghosts.forEach(g=>{cx.save();cx.globalAlpha=.6;cx.strokeStyle=g.c;cx.lineWidth=2.5;cx.setLineDash([5,4]);curve(g);cx.stroke();cx.restore()});
+curve(st);cx.lineTo(g0,bot);cx.lineTo(g0,top_);cx.closePath();cx.save();cx.globalAlpha=.35;cx.fillStyle=cs(lc);cx.fill();cx.restore();
+cx.strokeStyle='#14213d';cx.lineWidth=2;curve(st);cx.stroke()}
+/* probe line */
+const pyy=Ys(probe);cx.save();cx.strokeStyle='#ff6b35';cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(s0-4,pyy);cx.lineTo(g1-34,pyy);cx.stroke();cx.restore();
+cx.fillStyle='#ff6b35';cx.strokeStyle='#14213d';cx.lineWidth=2;cx.beginPath();cx.arc(s1-3,pyy,6,0,7);cx.fill();cx.stroke();
+requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target.type!='range')return;
+if(e.code=='Space'){e.preventDefault();firing?stopFire('Paused at '+photons.length+' photons.'):startFire();return}
+if(e.target.type=='range')return;
+const s=e.shiftKey?1:.1;
+if(e.key=='ArrowUp'||e.key=='ArrowDown'){e.preventDefault();probe=Math.max(-YM,Math.min(YM,Math.round((probe+(e.key=='ArrowUp'?s:-s))*100)/100));stats();math()}
+else if(e.key=='ArrowRight'||e.key=='ArrowLeft'){e.preventDefault();st.white=false;$('#l').value=+$('#l').value+(e.key=='ArrowRight'?5:-5);photons=[];upd();check()}});
+
+function math(){const p=st,l=lamOf(p),b=beta(p),f=n=>n.toFixed(3),th=l*1e-6/p.d,dl=pathL(p),Dn=dl*l,env=l*p.D/p.a*1e-3,N=2*(Math.ceil(p.d/p.a-1e-9)-1)+1,r=Math.round(dl),half=Math.abs(dl-Math.floor(dl)-.5)<.1;
+let h=`Fringe width: β = λD / d = (${l} × 10⁻⁹ m × ${p.D.toFixed(1)} m) / (${p.d.toFixed(2)} × 10⁻³ m) = <b>${f(b)} mm</b><br>`+
+`Angular spacing: θ ≈ λ / d = <b>${(th*1000).toFixed(2)} mrad</b> (${(th*180/Math.PI).toFixed(3)}°)<br>`+
+`3rd bright fringe: y₃ = 3β = <b>${f(3*b)} mm</b> &nbsp; 1st dark fringe: y = ½β = <b>${f(b/2)} mm</b><br>`+
+`At your probe: Δ = d·y / D = ${p.d.toFixed(2)} mm × ${probe.toFixed(2)} mm / ${p.D.toFixed(1)} m = <b>${Dn.toFixed(0)} nm = ${dl.toFixed(2)} λ</b> → ${Math.abs(dl-r)<.1?'whole number of λ, so bright':half?'half-odd λ, so dark':'in between, so partly bright'}<br>`+
+`Single-slit envelope: first zero at λD / a = <b>${f(env)} mm</b>, so about <b>${N}</b> bright fringes fit in the central glow<br>`;
+h+=p.one?`<em>One slit covered: no second wave, so no stripes. Only the wide single-slit glow is left, with its first dark band at ${env.toFixed(2)} mm.</em>`:
+p.white?`<em>White light: every colour has its own β (violet ${(410*p.D/p.d*1e-3).toFixed(2)} mm to red ${(690*p.D/p.d*1e-3).toFixed(2)} mm). Only the central fringe lines up for all of them, so it is the only pure white one. Numbers above use λ = 550 nm.</em>`:
+`<em>Measured on the screen, between two neighbouring dark fringes: β = ${f(measured(p))} mm. Same answer.</em>`;
+$('#math').innerHTML=h}
+
+const Q=[['You move the two slits further apart (bigger d). The fringes...',['Get wider apart','Get closer together','Stay the same','Disappear'],1,'β = λD / d, so a bigger d gives a smaller β. The fringes squeeze together.'],
+['You switch from red light to blue light. The fringe width...',['Increases','Decreases','Stays the same','Becomes zero'],1,'Blue has a shorter wavelength, and β is proportional to λ, so the fringes get narrower.'],
+['A dark fringe appears where the path difference is...',['0','λ','2λ','λ/2'],3,'Half a wavelength means a crest meets a trough. They cancel, so the screen is dark.'],
+['What happens to the pattern if you cover one slit?',['Fringes get brighter','Fringes get wider','The stripes disappear','Nothing changes'],2,'Interference needs two waves. With one slit you only get the wide single-slit glow.'],
+['Photons are sent through the slits one at a time. After thousands of them, the screen shows...',['Two bright lines','Random noise','The same interference stripes','A single bright spot'],2,'Each photon lands at one spot, but the spots pile up into the same stripes. Each photon acts like a wave passing through both slits.']];
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?'Strong work. Try the fringe challenge and build a streak.':'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+probe=Math.round(beta(st)*100)/100;showQ();upd();
+</script>
+</body>
+</html>

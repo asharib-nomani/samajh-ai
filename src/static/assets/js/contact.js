@@ -44,7 +44,7 @@ form.addEventListener("submit", async (e) => {
   const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
   try {
     if (!isLocal) {
-      const res = await fetch(form.action, {
+      const res = await fetch("/", {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body: new URLSearchParams(new FormData(form)).toString(),

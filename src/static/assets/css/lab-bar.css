@@ -1,0 +1,57 @@
+/* Thin Samajh AI bar added to the top of every drop-in HTML lab (experiments/*.html).
+   Class names start with "sj-" so they never clash with a lab's own styles. */
+.sj-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0;
+  padding: 10px max(16px, calc((100% - 1040px) / 2 + 20px));
+  background: #FBF8EF;
+  border-bottom: 2.5px solid #142038;
+  font: 800 16px/1.2 Manrope, "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  box-sizing: border-box;
+}
+.sj-bar a {
+  color: #142038;
+  text-decoration: none;
+}
+.sj-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 20px;
+}
+.sj-logo span {
+  display: inline-block;
+  padding: 0 6px;
+  background: #FFD23F;
+  border: 2px solid #142038;
+  border-radius: 6px;
+  box-shadow: 2px 2px 0 #142038;
+  transform: rotate(-2deg);
+}
+.sj-back {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 6px 14px;
+  font-size: 15px;
+  background: #FFFFFF;
+  border: 2.5px solid #142038;
+  border-radius: 10px;
+  box-shadow: 3px 3px 0 #142038;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.sj-back:hover {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 #142038;
+}
+.sj-bar a:focus-visible {
+  outline: 3px solid #FFD23F;
+  outline-offset: 3px;
+  border-radius: 6px;
+}
