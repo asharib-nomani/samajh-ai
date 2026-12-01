@@ -56,7 +56,21 @@ src/labs/                  One simulation module per live lab (_template.js is t
 src/static/                Copied as-is: CSS, JS, images
 ```
 
-## Add a new lab
+## Add a new lab: the easy way (drop in an HTML file)
+
+1. Put the finished lab, as one self-contained HTML file, in the `experiments/` folder, e.g. `experiments/torque.html`.
+2. Add these tags inside its `<head>`:
+   ```html
+   <title>Torque</title>
+   <meta name="description" content="One line for the lab card.">
+   <meta name="lab:category" content="Mechanics">
+   <meta name="lab:emoji" content="🔧">
+   ```
+3. Commit. Netlify rebuilds and the lab is live at `/labs/torque/`.
+
+The file name becomes the URL, so use lowercase letters, numbers and dashes only. If it matches a "Coming soon" entry in `src/data/labs.js`, that card turns **Live** by itself; a new name adds a new card. The build adds the Samajh AI top bar, the favicon and the SEO/Open Graph tags. These pages are allowed inline `<script>`/`<style>`, so labs keep working exactly as written. Files starting with `_` are skipped.
+
+## Add a new lab: the module way (matches the site template)
 
 1. **Add one entry** to `src/data/labs.js`:
 
@@ -88,6 +102,6 @@ All styling lives in `src/static/assets/css/design.css` ("Playful Lab": cream gr
 
 ## Security
 
-- The strict CSP allows only this site plus Google Fonts. There are no inline scripts or styles.
+- CSP is written per page into `dist/_headers` by the build: site pages allow only this site plus Google Fonts and no inline code; drop-in labs in `experiments/` may use inline code but still cannot load other websites.
 - `X-Frame-Options`, `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS are set in `netlify.toml`.
 - No secrets live in the code. The contact form posts to Netlify Forms, with a honeypot field to block spam bots.

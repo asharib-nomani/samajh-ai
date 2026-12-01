@@ -7,12 +7,11 @@
   NODE_VERSION = "20"
 
 # Security headers for every response.
-# CSP: only this site, plus Google Fonts (stylesheet from fonts.googleapis.com, font files from fonts.gstatic.com).
-# No inline scripts or styles are used anywhere, so 'unsafe-inline' is not needed.
+# The Content-Security-Policy is NOT set here: build.mjs writes it per page into dist/_headers
+# (strict for site pages, inline code allowed only on drop-in HTML labs).
 [[headers]]
   for = "/*"
   [headers.values]
-    Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests"
     X-Frame-Options = "DENY"
     X-Content-Type-Options = "nosniff"
     Referrer-Policy = "strict-origin-when-cross-origin"

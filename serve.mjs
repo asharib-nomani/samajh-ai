@@ -20,16 +20,24 @@ const TYPES = {
   ".txt": "text/plain; charset=utf-8",
 };
 
-// Send the same security headers as Netlify (read from netlify.toml) so CSP problems show up locally.
+// Send the same security headers as Netlify so CSP problems show up locally:
+// general headers from netlify.toml, per-page CSP from dist/_headers (written by build.mjs).
 const toml = await readFile(fileURLToPath(new URL("./netlify.toml", import.meta.url)), "utf8");
 const block = toml.split("[[headers]]").find((b) => b.includes('for = "/*"')) || "";
 const SECURITY = Object.fromEntries([...block.matchAll(/^\s+([\w-]+) = "(.*)"$/gm)].map((m) => [m[1], m[2]]));
 delete SECURITY.for;
 delete SECURITY["Strict-Transport-Security"]; // HTTPS-only header; pointless on localhost
-SECURITY["Content-Security-Policy"] = (SECURITY["Content-Security-Policy"] || "").replace("; upgrade-insecure-requests", "");
+const RULES = (await readFile(join(DIST, "_headers"), "utf8").catch(() => ""))
+  .split(/\n\s*\n/)
+  .map((b) => b.trim().split("\n"))
+  .filter((l) => l.length > 1)
+  .map(([path, ...lines]) => ({ path: path.trim(), csp: (lines.find((l) => l.includes("Content-Security-Policy:")) || "").split("Content-Security-Policy:")[1]?.trim() }));
+const cspFor = (p) => RULES.find((r) => (r.path.endsWith("*") ? p.startsWith(r.path.slice(0, -1)) : p === r.path))?.csp;
 
 createServer(async (req, res) => {
   for (const [k, v] of Object.entries(SECURITY)) res.setHeader(k, v);
+  const csp = cspFor(new URL(req.url, "http://x").pathname);
+  if (csp) res.setHeader("Content-Security-Policy", csp);
   const urlPath = decodeURIComponent(new URL(req.url, "http://x").pathname);
   // normalize() plus the prefix check keeps requests inside dist/.
   let file = normalize(join(DIST, urlPath));
