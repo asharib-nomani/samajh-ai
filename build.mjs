@@ -1,5 +1,5 @@
 /**
- * Static site build for Samajh AI. No dependencies: Node 20+ only.
+ * Static site build for samajh.ai. No dependencies: Node 20+ only.
  *
  * Labs come from two places:
  *   1. experiments/<id>.html  - drop in a finished, self-contained lab HTML file and it goes live
@@ -19,7 +19,7 @@ import { labs as dataLabs, categories as baseCategories } from "./src/data/labs.
 import { layout } from "./src/templates/layout.js";
 import { homePage, labsPage, aboutPage, contactPage, notFoundPage } from "./src/templates/pages.js";
 import { labPage } from "./src/templates/lab.js";
-import { esc } from "./src/templates/util.js";
+import { esc, waveMark, wordmark } from "./src/templates/util.js";
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
 const OUT = join(ROOT, "dist");
@@ -58,14 +58,14 @@ for (const lab of labs.filter((l) => l.status === "live" && l.kind === "module")
 const pages = [
   {
     path: "/",
-    title: "Samajh AI – Free interactive physics labs for students",
-    description: "Learn physics by playing. Free interactive experiments you can customize: change the numbers, watch the result.",
-    body: homePage(labs),
+    title: "samajh.ai: free interactive physics labs for students",
+    description: `Learn physics by playing. ${labs.filter((l) => l.status === "live").length} free interactive labs you can customize: change the numbers, watch the result.`,
+    body: homePage(labs, categories),
   },
   {
     path: "/labs/",
     title: "All labs",
-    description: "Browse every Samajh AI physics lab by topic. Search and start experimenting.",
+    description: "Browse every samajh.ai physics lab by topic. Search and start experimenting.",
     body: labsPage(labs, categories),
     scripts: ["/assets/js/labs-search.js"],
   },
@@ -74,20 +74,20 @@ const pages = [
     .map((lab) => ({
       path: `/labs/${lab.id}/`,
       title: `${lab.title} lab`,
-      description: `${lab.description}${lab.status === "live" ? "" : " Coming soon to Samajh AI."}`,
+      description: `${lab.description}${lab.status === "live" ? "" : " Coming soon to samajh.ai."}`,
       body: labPage(lab),
       scripts: lab.status === "live" ? ["/assets/js/lab-page.js"] : [],
     })),
   {
     path: "/about/",
     title: "About",
-    description: "Samajh AI is a free virtual physics lab that helps students understand physics through interactive simulations.",
+    description: "samajh.ai is a free virtual physics lab that helps students understand physics through interactive simulations.",
     body: aboutPage(),
   },
   {
     path: "/contact/",
     title: "Contact",
-    description: "Get in touch with the Samajh AI team: questions, lab ideas or bug reports.",
+    description: "Get in touch with the samajh.ai team: questions, lab ideas or bug reports.",
     body: contactPage(),
     scripts: ["/assets/js/contact.js"],
   },
@@ -99,7 +99,7 @@ for (const page of pages) {
   writeFileSync(file, layout({ site: SITE, ...page }));
 }
 
-// Drop-in HTML labs: published as they are, plus SEO tags and a small "Samajh AI / All labs" bar.
+// Drop-in HTML labs: published as they are, plus SEO tags and a small "samajh.ai / All labs" bar.
 const htmlLabs = labs.filter((l) => l.kind === "html");
 for (const lab of htmlLabs) {
   const file = join(OUT, "labs", lab.id, "index.html");
@@ -173,8 +173,16 @@ function readMeta(html) {
   return out;
 }
 
+/** Turns HTML character codes (&#x27; &#39; &apos; &quot; &amp; ...) back into plain text. */
 function decode(s) {
-  return s.replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
+  const named = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+  return s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, code) => {
+    if (code[0] === "#") {
+      const n = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(n) ? String.fromCodePoint(n) : m;
+    }
+    return named[code.toLowerCase()] ?? m;
+  });
 }
 
 /** labs.js order first; an HTML file with the same id turns that entry live; new HTML labs go at the end. */
@@ -203,11 +211,12 @@ function wrapHtmlLab(lab) {
   const url = `${SITE}/labs/${lab.id}/`;
   const head = [
     '<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">',
+    '<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">',
     `<link rel="canonical" href="${esc(url)}">`,
     lab.hasDescription ? "" : `<meta name="description" content="${esc(lab.description)}">`,
     '<meta property="og:type" content="website">',
-    '<meta property="og:site_name" content="Samajh AI">',
-    `<meta property="og:title" content="${esc(lab.title)} | Samajh AI">`,
+    '<meta property="og:site_name" content="samajh.ai">',
+    `<meta property="og:title" content="${esc(lab.title)} | samajh.ai">`,
     `<meta property="og:description" content="${esc(lab.description)}">`,
     `<meta property="og:url" content="${esc(url)}">`,
     `<meta property="og:image" content="${esc(SITE)}/assets/img/og-image.png">`,
@@ -216,7 +225,7 @@ function wrapHtmlLab(lab) {
   ]
     .filter(Boolean)
     .join("\n");
-  const bar = `<nav class="sj-bar" aria-label="Samajh AI"><a class="sj-logo" href="/">Samajh <span>AI</span></a><a class="sj-back" href="/labs/">&larr; All labs</a></nav>`;
+  const bar = `<nav class="sj-bar" aria-label="samajh.ai"><a class="sj-logo" href="/" aria-label="samajh.ai home">${waveMark(30)}${wordmark}</a><a class="sj-back" href="/labs/">&larr; All labs</a></nav>`;
   return lab.html.replace(/<\/head>/i, `${head}\n</head>`).replace(/<body([^>]*)>/i, `<body$1>\n${bar}`);
 }
 

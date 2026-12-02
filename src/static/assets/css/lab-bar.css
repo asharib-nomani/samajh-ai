@@ -1,4 +1,4 @@
-/* Thin Samajh AI bar added to the top of every drop-in HTML lab (experiments/*.html).
+/* Thin samajh.ai bar added to the top of every drop-in HTML lab (experiments/*.html).
    Class names start with "sj-" so they never clash with a lab's own styles. */
 .sj-bar {
   position: sticky;
@@ -10,48 +10,27 @@
   gap: 12px;
   margin: 0;
   padding: 10px max(16px, calc((100% - 1040px) / 2 + 20px));
-  background: #FBF8EF;
-  border-bottom: 2.5px solid #142038;
-  font: 800 16px/1.2 Manrope, "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: #fbf8ef;
+  border-bottom: 2.5px solid #14213d;
+  font: 700 15px/1.2 Figtree, system-ui, -apple-system, "Segoe UI", sans-serif;
   box-sizing: border-box;
 }
-.sj-bar a {
-  color: #142038;
-  text-decoration: none;
-}
-.sj-logo {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 20px;
-}
-.sj-logo span {
-  display: inline-block;
-  padding: 0 6px;
-  background: #FFD23F;
-  border: 2px solid #142038;
-  border-radius: 6px;
-  box-shadow: 2px 2px 0 #142038;
-  transform: rotate(-2deg);
-}
+.sj-bar a { color: #14213d; text-decoration: none; }
+.sj-logo { display: inline-flex; align-items: center; gap: 8px; }
+.sj-logo .logo-mark { display: block; flex: none; }
+.sj-logo .logo-word { font: 800 23px/1 "Bricolage Grotesque", Figtree, system-ui, sans-serif; letter-spacing: -0.045em; }
+.sj-logo .logo-dot { color: #1fb5a8; }
+.sj-logo .logo-ai { color: #ff6b35; }
 .sj-back {
   display: inline-flex;
   align-items: center;
   min-height: 40px;
   padding: 6px 14px;
-  font-size: 15px;
-  background: #FFFFFF;
-  border: 2.5px solid #142038;
-  border-radius: 10px;
-  box-shadow: 3px 3px 0 #142038;
+  background: #fff;
+  border: 2.5px solid #14213d;
+  border-radius: 12px;
+  box-shadow: 3px 3px 0 #14213d;
   transition: transform 0.1s, box-shadow 0.1s;
 }
-.sj-back:hover {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0 #142038;
-}
-.sj-bar a:focus-visible {
-  outline: 3px solid #FFD23F;
-  outline-offset: 3px;
-  border-radius: 6px;
-}
+.sj-back:hover { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #14213d; }
+.sj-bar a:focus-visible { outline: 3px solid #4d8bff; outline-offset: 3px; border-radius: 6px; }
