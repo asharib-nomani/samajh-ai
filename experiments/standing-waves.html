@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standing Waves and Harmonics</title>
+<meta name="description" content="Vibrate a guitar string at its harmonics, change tension, length and thickness, and hunt for resonance with a driver.">
+<meta name="lab:category" content="Waves">
+<meta name="lab:emoji" content="🎸">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Pluck it.<br>Find the <span>harmonics.</span></h1>
+<p>Make a string vibrate in 1, 2, 3 or more loops. Tighten it, shorten it, and hear exactly how guitars tune their notes.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start vibrating</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="modes"><button data-v="harm" class="on">Pick a harmonic</button><button data-v="drive">Drive it (find resonance)</button></div>
+<canvas id="cv" aria-label="Standing wave on a string"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div id="nw"><label for="n">Harmonic n <output id="no"></output></label><input type="range" id="n" min="1" max="8" step="1" value="1"></div>
+<div id="dw" hidden><label for="fd">Driver frequency <output id="fdo"></output></label><input type="range" id="fd" min="20" max="1200" step="1" value="150"></div>
+<div><label for="L">String length L <output id="Lo"></output></label><input type="range" id="L" min="0.3" max="1.2" step="0.01" value="0.65"></div>
+<div><label for="T">Tension T <output id="To"></output></label><input type="range" id="T" min="20" max="200" step="5" value="80"></div>
+<div><label for="mu">String mass per metre μ <output id="muo"></output></label><input type="range" id="mu" min="0.5" max="6" step="0.1" value="1.5"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="marks" checked> Mark nodes and antinodes</label><label><input type="checkbox" id="slow" checked> Slow motion (real strings are a blur)</label></div>
+<div class="row"><button class="go" id="play">Pause</button><button id="hear">Hear this note</button><button id="chal">Resonance hunt</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Frequency</small><b id="sF">0</b></div>
+<div class="stat big"><small>Wavelength λ</small><b id="sL">0</b></div>
+<div class="stat big"><small>Wave speed on string</small><b id="sV">0</b></div>
+<div class="stat"><small>Fundamental f₁</small><b id="s1">0</b></div>
+<div class="stat"><small>Nodes</small><b id="sN">0</b></div>
+<div class="stat"><small>Antinodes (loops)</small><b id="sA">0</b></div>
+<div class="stat"><small>Nearest musical note</small><b id="sM">-</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the string and plays it for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#127932;</i><h3>Climb the harmonics</h3><p>1, 2, 3, then 4 loops. Each new loop adds another f₁ to the frequency.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#128295;</i><h3>Tune it up</h3><p>Four times the tension doubles the frequency: one octave higher.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#127928;</i><h3>Press a fret</h3><p>Halve the vibrating length and the note jumps up an octave, like the 12th fret on a guitar.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#127931;</i><h3>Thick bass string</h3><p>Four times the mass per metre halves the wave speed: one octave lower.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>A <b>standing wave</b> forms when waves reflect back and forth between two fixed ends and overlap.</li>
+<li><b>Nodes</b> never move. <b>Antinodes</b> (the middle of each loop) move the most.</li>
+<li>Only whole numbers of half-wavelengths fit: <b>L = n λ / 2</b>, so λ = 2L / n.</li>
+<li>Wave speed on a string: <b>v = √(T / μ)</b>. Tighter or lighter strings carry waves faster.</li>
+<li>Frequencies allowed: <b>f<sub>n</sub> = n v / 2L</b>. The lowest, f₁, is the fundamental.</li>
+<li>Harmonics are whole-number multiples of f₁: 2f₁, 3f₁, 4f₁...</li>
+<li>Shorter length, more tension or a lighter string all give a higher note.</li>
+<li>Driving a string at one of these frequencies makes it vibrate strongly: <b>resonance</b>.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Ideal flexible string fixed at both ends, small vibrations, no energy loss. Space pauses or plays.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+let mode='harm',playing=true,t=0,last=0,score=0,target=null,audio=null,amp=1;
+const v=()=>Math.sqrt(val('T')/(val('mu')/1000)), f1=()=>v()/(2*val('L')), fn=n=>n*f1();
+const NOTES=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+function note(f){const k=Math.round(12*Math.log2(f/440))+57;return NOTES[(k%12+12)%12]+Math.floor(k/12)}
+// in drive mode the shape follows the nearest harmonic and the size follows a resonance curve
+function shape(){if(mode=='harm')return{n:val('n'),a:1,f:fn(val('n'))};const f=val('fd'),n=Math.max(1,Math.round(f/f1())),r=f/fn(n),Q=60,a=1/Math.sqrt((1-r*r)**2+(r/Q)**2)/Q;return{n,a:Math.min(1,a),f}}
+function upd(){const s=shape();$('#no').textContent='n = '+val('n');$('#fdo').textContent=val('fd')+' Hz';$('#Lo').textContent=(val('L')*100).toFixed(0)+' cm';$('#To').textContent=val('T')+' N';$('#muo').textContent=val('mu').toFixed(1)+' g/m';
+$('#sF').textContent=s.f.toFixed(0)+' Hz';$('#sL').textContent=(2*val('L')/s.n*100).toFixed(1)+' cm';$('#sV').textContent=v().toFixed(0)+' m/s';$('#s1').textContent=f1().toFixed(0)+' Hz';$('#sN').textContent=s.n+1;$('#sA').textContent=s.n;$('#sM').textContent=note(s.f);
+math();check()}
+['n','fd','L','T','mu'].forEach(i=>$('#'+i).addEventListener('input',upd));
+chipGroup('#modes',m=>{mode=m;markChip('#modes',m);$('#nw').hidden=m!='harm';$('#dw').hidden=m!='drive';upd();say(m=='harm'?'Pick a harmonic: the string vibrates in that many loops.':'Slide the driver frequency. The string only vibrates strongly at f₁, 2f₁, 3f₁...')});
+function pp(){playing=!playing;$('#play').textContent=playing?'Pause':'Play'}
+$('#play').onclick=pp;onSpace(pp);
+$('#hear').onclick=()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const s=shape(),now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.value=Math.min(4000,s.f);g.gain.setValueAtTime(.12*s.a,now);g.gain.exponentialRampToValueAtTime(.001,now+1.4);o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+1.5);say('Playing '+s.f.toFixed(0)+' Hz (about '+note(s.f)+').')}catch(e){say('Sound is not available in this browser.')}};
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const s=shape();if(playing)t+=dt*($('#slow').checked?Math.min(1,1.2/Math.max(1,s.n)):1)*(($('#slow').checked)?1:s.f/2);amp+=(s.a-amp)*.08;if(W)draw(s);requestAnimationFrame(frame)}
+function draw(s){paper();const x0=50,x1=W-50,len=x1-x0,cy=H*.48,A=Math.min(H*.3,90)*amp,n=s.n,ph=Math.cos(2*Math.PI*t);
+// bridges
+cx.fillStyle=INK;[x0,x1].forEach(x=>{cx.beginPath();cx.moveTo(x-12,cy+40);cx.lineTo(x,cy);cx.lineTo(x+12,cy+40);cx.closePath();cx.fill()});
+// envelope (ghost)
+cx.save();cx.strokeStyle='rgba(255,107,53,.25)';cx.lineWidth=2;[1,-1].forEach(sg=>{cx.beginPath();for(let i=0;i<=200;i++){const x=i/200;cx.lineTo(x0+x*len,cy-sg*A*Math.sin(n*Math.PI*x))}cx.stroke()});cx.restore();
+cx.strokeStyle=OR;cx.lineWidth=4;cx.beginPath();for(let i=0;i<=300;i++){const x=i/300;cx.lineTo(x0+x*len,cy-A*Math.sin(n*Math.PI*x)*ph)}cx.stroke();
+if($('#marks').checked){for(let k=0;k<=n;k++){const x=x0+k/n*len;cx.fillStyle=BL;cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.arc(x,cy,6,0,7);cx.fill();cx.stroke();txt('N',x,cy+60,DBL,'800 12px Figtree')}
+for(let k=0;k<n;k++){const x=x0+(k+.5)/n*len;txt('A',x,cy-A-12,DTL,'800 12px Figtree')}}
+// λ ruler: one full wavelength = two loops
+const lw=2/n*len;if(n>=2||true){const ry=cy+90;const w=Math.min(lw,len);arrow(x0+w/2,ry,-w/2,0,DBL,'',2.5);arrow(x0+w/2,ry,w/2,0,DBL,'',2.5);txt((n>=2?'':'half of ')+'λ = '+(2*val('L')/n*100).toFixed(1)+' cm'+(n<2?' (λ is twice the string)':''),x0+w/2,ry-8,DBL,'800 12px Figtree')}
+txt('L = '+(val('L')*100).toFixed(0)+' cm',W/2,H-12,INK,'700 12px Figtree');
+if(mode=='drive'){const bw=Math.min(260,W*.4),bx=W-bw-14,by=12,bh=70;box(bx,by,bw,bh,'string response vs driver frequency');const fmax=1200,pts=[];for(let f=20;f<=fmax;f+=4){const m=Math.max(1,Math.round(f/f1())),r=f/fn(m),a=Math.min(1,1/Math.sqrt((1-r*r)**2+(r/60)**2)/60);pts.push([f,a])}plot(bx+4,by+16,bw-8,bh-20,pts,fmax,0,1.05,TL,2);const xd=bx+4+val('fd')/fmax*(bw-8);cx.fillStyle=OR;cx.fillRect(xd-1.5,by+16,3,bh-20)}}
+function newT(){if(mode!='drive')$$('#modes button')[1].click();const n=2+Math.floor(Math.random()*4);$('#L').value=(0.4+Math.random()*.6).toFixed(2);$('#T').value=40+5*Math.floor(Math.random()*20);$('#mu').value=(1+Math.random()*3).toFixed(1);$('#fd').value=20;
+target=n;if(fn(n)>1200){$('#T').value=40;$('#mu').value=3}upd();say('Resonance hunt: slide the driver frequency until the string vibrates in exactly '+n+' loops at full strength (within 1% of f'+n+').');$('#score').textContent='Found '+score}
+function check(){if(!target||!chalOn()||mode!='drive')return;const f=val('fd'),ft=fn(target);if(Math.abs(f-ft)/ft<=.01){score++;$('#score').textContent='Found '+score;say('Resonance! '+f+' Hz is the '+target+(target==2?'nd':target==3?'rd':'th')+' harmonic (f'+target+' = '+ft.toFixed(0)+' Hz). New string soon...');target=null;later(newT,2600)}}
+$('#chal').onclick=()=>toggleChal(newT,()=>{target=null;say('Challenge off.')});
+function setv(o){for(const k in o)$('#'+k).value=o[k];upd()}
+function xp(n){clearLater();toLab();if(chalOn())$('#chal').click();if(mode!='harm')$$('#modes button')[0].click();playing=true;$('#play').textContent='Pause';
+if(n==1){setv({n:1,L:.65,T:80,mu:1.5});say('Fundamental: '+f1().toFixed(0)+' Hz.');[2,3,4].forEach((k,i)=>later(()=>{setv({n:k});say('Harmonic '+k+': '+k+' loops, '+fn(k).toFixed(0)+' Hz = '+k+' × f₁.')},(i+1)*2200))}
+if(n==2){setv({n:1,L:.65,T:40,mu:1.5});say('Tension 40 N: '+f1().toFixed(0)+' Hz.');later(()=>{setv({T:160});say('Tension 160 N (4×): '+f1().toFixed(0)+' Hz. Double the frequency, one octave up.')},2600)}
+if(n==3){setv({n:1,L:.65,T:80,mu:1.5});say('Open string, 65 cm: '+f1().toFixed(0)+' Hz.');later(()=>{setv({L:.325});say('Fretted at half length: '+f1().toFixed(0)+' Hz. Twice the frequency.')},2600)}
+if(n==4){setv({n:1,L:.65,T:80,mu:1});say('Thin string, 1 g/m: '+f1().toFixed(0)+' Hz.');later(()=>{setv({mu:4});say('Thick string, 4 g/m: '+f1().toFixed(0)+' Hz. Half the frequency, one octave down.')},2600)}}
+function math(){const T=val('T'),mu=val('mu')/1000,L=val('L'),s=shape(),vv=v();
+$('#math').innerHTML=`Wave speed: v = √(T / μ) = √(${T} / ${mu.toFixed(4)}) = <b>${vv.toFixed(1)} m/s</b><br>Fundamental: f₁ = v / 2L = ${vv.toFixed(1)} / (2 × ${L.toFixed(2)}) = <b>${f1().toFixed(1)} Hz</b><br>Harmonic ${s.n}: λ = 2L / n = <b>${(2*L/s.n).toFixed(3)} m</b>, f = n f₁ = <b>${fn(s.n).toFixed(1)} Hz</b><br>First four harmonics: ${[1,2,3,4].map(k=>fn(k).toFixed(0)+' Hz').join(', ')}`+(mode=='drive'?`<br><em>Driver at ${val('fd')} Hz is ${(val('fd')/f1()).toFixed(2)} × f₁: ${Math.abs(val('fd')/f1()-Math.round(val('fd')/f1()))<.02?'right on a harmonic, so the string resonates':'between harmonics, so the string barely moves'}.</em>`:'')}
+upd();say('Pick a harmonic and watch the loops. Press "Hear this note" to listen.');requestAnimationFrame(frame);
+
+const Q=[["A string shows 3 loops. Which harmonic is this?", ["1st", "2nd", "3rd", "6th"], 2, "The number of loops (antinodes) equals n."], ["The fundamental of a string is 100 Hz. What is its 4th harmonic?", ["25 Hz", "104 Hz", "400 Hz", "1600 Hz"], 2, "f_n = n f₁ = 4 × 100 = 400 Hz."], ["You make the string 4 times tighter. The frequency...", ["Doubles", "Quadruples", "Halves", "Stays the same"], 0, "v = √(T/μ), so 4× T gives 2× v and 2× f."], ["A guitarist presses a fret to make the string shorter. The note gets...", ["Lower", "Higher", "Quieter only", "No change"], 1, "f = n v / 2L. A smaller L gives a higher frequency."], ["A 0.5 m string carries waves at 200 m/s. What is its fundamental?", ["100 Hz", "200 Hz", "400 Hz", "50 Hz"], 1, "f₁ = v / 2L = 200 / 1 = 200 Hz."]];
+const QDONE="Perfect pitch. Try the resonance hunt.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

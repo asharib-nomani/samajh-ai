@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Circular Motion</title>
+<meta name="description" content="Swing a ball on a string in a circle. Change speed, radius and mass, see the centripetal force, then cut the string and watch where it flies.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🎡">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Spin it.<br>Feel the <span>pull.</span></h1>
+<p>Whirl a ball on a string, watch the force point to the centre, and cut the string to see which way it really goes.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start spinning</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="modes"><button data-v="ball" class="on">Ball on a string</button><button data-v="car">Car on a roundabout</button></div>
+<canvas id="cv" aria-label="Circular motion simulation, top view"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="r">Radius r <output id="ro"></output></label><input type="range" id="r" min="0.5" max="3" step="0.1" value="1.5"></div>
+<div><label for="v">Speed v <output id="vo"></output></label><input type="range" id="v" min="1" max="15" step="0.5" value="5"></div>
+<div><label for="m">Mass m <output id="mo"></output></label><input type="range" id="m" min="0.1" max="3" step="0.1" value="0.5"></div>
+<div><label for="lim"><span id="limL">String strength</span> <output id="limo"></output></label><input type="range" id="lim" min="10" max="300" step="5" value="100"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="vec" checked> Velocity and force arrows</label><label><input type="checkbox" id="trail" checked> Trail</label><label><input type="checkbox" id="slow"> Slow motion</label></div>
+<div class="row"><button class="go" id="cut">Cut the string</button><button id="reset">Reset</button><button id="chal">Tension challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small id="fL">String tension (centripetal force)</small><b id="sF">0</b></div>
+<div class="stat big"><small>Centripetal acceleration</small><b id="sA">0</b></div>
+<div class="stat big"><small>Time for one lap</small><b id="sT">0</b></div>
+<div class="stat"><small>Angular speed</small><b id="sW">0</b></div>
+<div class="stat"><small>Revolutions per minute</small><b id="sR">0</b></div>
+<div class="stat"><small>Limit</small><b id="sL">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the spin and runs it for you. You are looking down from above.</p>
+<div class="grid">
+<div class="card idea"><i>&#9193;</i><h3>Double the speed</h3><p>Same ball, same string, twice as fast. The pull on the string goes up 4 times.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#11093;</i><h3>Bigger circle</h3><p>Same speed on a circle twice as wide. Half the force is needed.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#9986;&#65039;</i><h3>Cut the string</h3><p>Where does the ball go? Not outwards: it flies off in a straight line along the tangent.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#128663;</i><h3>Too fast for the bend</h3><p>A car speeds up on a roundabout until friction cannot hold it, and it slides off.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>Moving in a circle at constant speed is still <b>accelerating</b>, because the direction keeps changing.</li>
+<li>The acceleration points to the <b>centre</b>: a = v² / r. This is centripetal acceleration.</li>
+<li>It needs a force towards the centre: <b>F = m v² / r</b>. Tension, friction or gravity can provide it.</li>
+<li>Double the speed: 4× the force. Double the radius: half the force. Double the mass: double the force.</li>
+<li>Velocity is always along the tangent, at right angles to the force.</li>
+<li>If the force disappears, the object moves off in a <b>straight line</b> along the tangent (Newton's first law), not outwards.</li>
+<li>Time for one lap: T = 2πr / v. Angular speed ω = v / r in radians per second.</li>
+<li>A car turns because friction pushes it inwards. Too fast, and friction (μmg) is not enough: it skids.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Top view, horizontal circle, light string, no gravity or air effects in the plane. Space cuts the string.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+let mode='ball',ang=0,free=null,trail=[],last=0,score=0,target=null,broke=false;
+const MU=.7;
+const F=()=>val('m')*val('v')**2/val('r');
+const limit=()=>mode=='ball'?val('lim'):MU*val('m')*9.8*val('lim')/100;
+function upd(){const r=val('r'),v=val('v'),m=val('m');$('#ro').textContent=r.toFixed(1)+' m';$('#vo').textContent=v.toFixed(1)+' m/s';$('#mo').textContent=m.toFixed(1)+' kg';
+$('#limL').textContent=mode=='ball'?'String strength':'Road grip';$('#limo').textContent=mode=='ball'?val('lim')+' N':val('lim')+'%';
+$('#fL').textContent=mode=='ball'?'String tension (centripetal force)':'Friction needed (centripetal force)';
+$('#sF').textContent=F().toFixed(1)+' N';$('#sA').textContent=(v*v/r).toFixed(1)+' m/s²';$('#sT').textContent=(2*Math.PI*r/v).toFixed(2)+' s';$('#sW').textContent=(v/r).toFixed(2)+' rad/s';$('#sR').textContent=(60*v/(2*Math.PI*r)).toFixed(0);
+$('#sL').textContent=limit().toFixed(1)+' N';if(!free&&F()>limit())snap();math();checkT()}
+['r','v','m','lim'].forEach(i=>$('#'+i).addEventListener('input',upd));
+chipGroup('#modes',v=>{mode=v;markChip('#modes',v);reset();$('#cut').textContent=mode=='ball'?'Cut the string':'Remove the grip';$('#lim').value=100;if(F()>limit())$('#v').value=Math.max(1,Math.floor(Math.sqrt(limit()*val('r')/val('m'))*2)/2-.5);upd();say(mode=='ball'?'The string pulls the ball towards the centre.':'Friction from the road pulls the car towards the centre. Lower the grip to make the road icy.')});
+function snap(){broke=true;cut(true)}
+function cut(fromSnap){if(free)return;const r=val('r'),v=val('v');free={x:r*Math.cos(ang),y:r*Math.sin(ang),vx:-v*Math.sin(ang),vy:v*Math.cos(ang),t:0};
+say(fromSnap===true?(mode=='ball'?'SNAP! The tension needed ('+F().toFixed(0)+' N) beat the string strength. The ball flies off along the tangent.':'Skid! The car needs '+F().toFixed(0)+' N of friction but the road only gives '+limit().toFixed(0)+' N. It slides off in a straight line.'):'Cut! With no force towards the centre, the ball carries straight on along the tangent.')}
+function reset(){free=null;broke=false;trail=[]}
+$('#cut').onclick=()=>cut();$('#reset').onclick=()=>{reset();upd();say('Reset.')};onSpace(()=>free?($('#reset').click()):cut());
+function frame(now){const dt=Math.min(.04,(now-last)/1000||0)*($('#slow').checked?.25:1);last=now;
+if(!free){ang+=val('v')/val('r')*dt}else{free.x+=free.vx*dt;free.y+=free.vy*dt;free.t+=dt;if(free.t>3.5){const b=broke;reset();if(b){const vm=Math.sqrt(limit()*val('r')/val('m'));$('#v').value=Math.max(1,Math.floor(vm*2)/2-.5)}upd();say(mode=='ball'?(b?'New string, speed lowered to a safe '+val('v')+' m/s.':'Back on the string. Try again.'):(b?'Car back on the bend at a safe '+val('v')+' m/s.':'Car back on the bend.'))}}
+if(W)draw();requestAnimationFrame(frame)}
+function draw(){const k=Math.min(W,H)*.42/3.2,cx0=W/2,cy0=H/2,X=x=>cx0+x*k,Y=y=>cy0-y*k,r=val('r');
+if(mode=='car'){cx.fillStyle='#9aa3b2';cx.fillRect(0,0,W,H);cx.strokeStyle='#fff';cx.lineWidth=2;cx.setLineDash([12,10]);cx.beginPath();cx.arc(cx0,cy0,r*k,0,7);cx.stroke();cx.setLineDash([]);cx.fillStyle='#4f9d5c';cx.strokeStyle=INK;cx.lineWidth=2.5;cx.beginPath();cx.arc(cx0,cy0,Math.max(10,r*k-34),0,7);cx.fill();cx.stroke()}
+else{paper();cx.strokeStyle='rgba(20,33,61,.25)';cx.setLineDash([4,6]);cx.lineWidth=1.5;cx.beginPath();cx.arc(cx0,cy0,r*k,0,7);cx.stroke();cx.setLineDash([])}
+const p=free?{x:free.x,y:free.y}:{x:r*Math.cos(ang),y:r*Math.sin(ang)};
+if($('#trail').checked){trail.push([p.x,p.y]);if(trail.length>90)trail.shift();cx.save();trail.forEach((q,i)=>{cx.globalAlpha=i/trail.length*.5;cx.fillStyle=OR;cx.beginPath();cx.arc(X(q[0]),Y(q[1]),3,0,7);cx.fill()});cx.restore()}
+// centre post / hand
+cx.fillStyle=INK;cx.beginPath();cx.arc(cx0,cy0,7,0,7);cx.fill();
+if(!free&&mode=='ball'){cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.moveTo(cx0,cy0);cx.lineTo(X(p.x),Y(p.y));cx.stroke()}
+if(free&&mode=='ball'&&broke){cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.moveTo(cx0,cy0);cx.lineTo(cx0+12,cy0-14);cx.stroke()}
+const s=10+Math.cbrt(val('m'))*8;
+if(mode=='ball'){cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=3;cx.beginPath();cx.arc(X(p.x),Y(p.y),s,0,7);cx.fill();cx.stroke()}
+else{const a=free?Math.atan2(free.vy,free.vx):ang+Math.PI/2;cx.save();cx.translate(X(p.x),Y(p.y));cx.rotate(-a);cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2.5;cx.fillRect(-18,-10,36,20);cx.strokeRect(-18,-10,36,20);cx.fillStyle=INK;cx.fillRect(4,-8,8,16);cx.restore()}
+if($('#vec').checked){const v=val('v'),vx=free?free.vx:-v*Math.sin(ang),vy=free?free.vy:v*Math.cos(ang),L=Math.min(110,24+v*7);const sp=Math.hypot(vx,vy);arrow(X(p.x),Y(p.y),vx/sp*L,-vy/sp*L,DTL,'v',3.5);
+if(!free){const fl=Math.min(r*k-s-4,20+Math.sqrt(F())*6);arrow(X(p.x),Y(p.y),-Math.cos(ang)*fl,Math.sin(ang)*fl,DOR,'F',3.5)}}
+// force meter
+const mx=Math.max(limit()*1.4,F()*1.1),bx=W-34,by=24,bh=H-60;cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2.5;cx.fillRect(bx-12,by,24,bh);cx.strokeRect(bx-12,by,24,bh);
+cx.fillStyle=F()>limit()?DOR:TL;const fh=Math.min(1,F()/mx)*bh;cx.fillRect(bx-10,by+bh-fh,20,fh);const ly=by+bh-limit()/mx*bh;cx.fillStyle=INK;cx.fillRect(bx-18,ly-1.5,36,3);txt(mode=='ball'?'breaks':'skids',bx-20,ly+4,INK,'700 11px Figtree','right');txt('F',bx,by-6,INK,'800 12px Figtree');
+txt('scale: circle radius '+r.toFixed(1)+' m',10,H-10,mode=='car'?'#fff':INK,'600 11px Figtree','left')}
+function newT(){target=[5,10,20,30,50,80][Math.floor(Math.random()*6)];if(mode!='ball')$$('#modes button')[0].click();$('#lim').value=300;upd();say('Challenge: set the string tension to exactly '+target+' N (within 2%). Use any radius, speed and mass.');$('#score').textContent='Hits '+score}
+function checkT(){if(!target||!chalOn())return;if(Math.abs(F()-target)/target<=.02){score++;$('#score').textContent='Hits '+score;say('Spot on: '+F().toFixed(1)+' N! New target coming...');const t=target;target=null;later(newT,2200)}}
+$('#chal').onclick=()=>toggleChal(newT,()=>{target=null;say('Challenge off.')});
+function setv(o){for(const k in o)$('#'+k).value=o[k];upd()}
+function xp(n){clearLater();toLab();if(chalOn())$('#chal').click();reset();
+if(n==1){if(mode!='ball')$$('#modes button')[0].click();setv({r:1.5,v:4,m:.5,lim:300});say('4 m/s: tension '+F().toFixed(1)+' N...');later(()=>{setv({v:8});say('8 m/s, twice as fast: tension '+F().toFixed(1)+' N. That is 4 times bigger.')},3000)}
+if(n==2){if(mode!='ball')$$('#modes button')[0].click();setv({r:1,v:5,m:.5,lim:300});say('1 m circle: tension '+F().toFixed(1)+' N...');later(()=>{setv({r:2});say('2 m circle, same speed: tension '+F().toFixed(1)+' N. Half as much.')},3000)}
+if(n==3){if(mode!='ball')$$('#modes button')[0].click();setv({r:2,v:4,m:.5,lim:300});say('Watch the ball, then the string gets cut...');later(()=>cut(),2500)}
+if(n==4){$('#v').value=3;$('#r').value=2.5;$('#m').value=1;$$('#modes button')[1].click();setv({r:2.5,v:3,m:1,lim:100});say('A car at 3 m/s on a 2.5 m bend. Speeding up...');let v=3;const step=()=>{if(free)return;v+=.5;if(v>15)return;setv({v});later(step,450)};later(step,1200)}}
+function math(){const r=val('r'),v=val('v'),m=val('m'),f=F();
+$('#math').innerHTML=`Centripetal acceleration: a = v² / r = ${v.toFixed(1)}² / ${r.toFixed(1)} = <b>${(v*v/r).toFixed(2)} m/s²</b><br>Force needed: F = m v² / r = ${m.toFixed(1)} × ${v.toFixed(1)}² / ${r.toFixed(1)} = <b>${f.toFixed(2)} N</b><br>One lap: T = 2πr / v = <b>${(2*Math.PI*r/v).toFixed(2)} s</b>, ω = v / r = <b>${(v/r).toFixed(2)} rad/s</b><br>`+
+(mode=='ball'?`Fastest speed before the string breaks: v<sub>max</sub> = √(F<sub>max</sub> r / m) = √(${val('lim')} × ${r.toFixed(1)} / ${m.toFixed(1)}) = <b>${Math.sqrt(val('lim')*r/m).toFixed(2)} m/s</b>`:
+`Grip available: μ m g = ${(MU*val('lim')/100).toFixed(2)} × ${m.toFixed(1)} × 9.8 = <b>${limit().toFixed(2)} N</b> → top safe speed √(μ g r) = <b>${Math.sqrt(MU*val('lim')/100*9.8*r).toFixed(2)} m/s</b> <em>(mass cancels!)</em>`)+
+`<br><em>${f>limit()?(mode=='ball'?'Needs more than the string can hold: it snaps.':'Needs more grip than the road gives: it skids.'):'Within the limit: it stays on the circle.'}</em>`}
+upd();say('The string pulls the ball towards the centre. Press Space (or the button) to cut it.');requestAnimationFrame(frame);
+
+const Q=[["Which way does the centripetal force point?", ["Along the velocity", "Away from the centre", "Towards the centre", "Straight up"], 2, "Centripetal means centre-seeking. The force always points to the middle of the circle."], ["You double the speed of a ball on a string. The tension becomes...", ["Twice as big", "Four times as big", "Half as big", "The same"], 1, "F = m v² / r. Doubling v multiplies v² by 4."], ["The string snaps. Which way does the ball move?", ["Straight outwards from the centre", "In a straight line along the tangent", "Keeps circling", "Towards the centre"], 1, "With no force, it keeps the velocity it had at that moment, which points along the tangent."], ["A 0.5 kg ball moves at 4 m/s on a 2 m radius circle. The centripetal force is...", ["1 N", "2 N", "4 N", "8 N"], 2, "F = m v² / r = 0.5 × 16 / 2 = 4 N."], ["What provides the centripetal force for a car going round a bend?", ["The engine", "Friction between tyres and road", "Air resistance", "The car's weight"], 1, "Sideways friction from the road pushes the car towards the centre of the bend."]];
+const QDONE="Round of applause. Try the tension challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

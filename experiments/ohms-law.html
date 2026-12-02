@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ohm&#x27;s Law and Circuits</title>
+<meta name="description" content="Build simple, series and parallel circuits with a battery and bulbs. Change voltage and resistance and watch current, brightness and power respond.">
+<meta name="lab:category" content="Electricity">
+<meta name="lab:emoji" content="⚡">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Close the circuit.<br>Light the <span>bulbs.</span></h1>
+<p>Wire bulbs in a line or side by side, turn up the voltage, and see how current, brightness and power change. Just don't blow the fuse.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Power it up</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="modes"><button data-v="single" class="on">One bulb</button><button data-v="series">Series (in a line)</button><button data-v="parallel">Parallel (side by side)</button></div>
+<canvas id="cv" aria-label="Electric circuit simulation with battery and bulbs"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="V">Battery voltage V <output id="Vo"></output></label><input type="range" id="V" min="1" max="12" step="0.5" value="6"></div>
+<div><label for="R1">Bulb 1 resistance R₁ <output id="R1o"></output></label><input type="range" id="R1" min="1" max="50" step="1" value="10"></div>
+<div id="r2w"><label for="R2">Bulb 2 resistance R₂ <output id="R2o"></output></label><input type="range" id="R2" min="1" max="50" step="1" value="20"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="dots" checked> Moving electrons</label><label><input type="checkbox" id="meters" checked> Meter readings</label></div>
+<div class="row"><button class="go" id="sw">Switch off</button><button id="fuse">Replace fuse</button><button id="chal">Current challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Current from battery</small><b id="sI">0</b></div>
+<div class="stat big"><small>Total resistance</small><b id="sR">0</b></div>
+<div class="stat big"><small>Total power</small><b id="sP">0</b></div>
+<div class="stat"><small>Bulb 1: V / I</small><b id="s1">0</b></div>
+<div class="stat"><small>Bulb 2: V / I</small><b id="s2">0</b></div>
+<div class="stat"><small>Bulb 1 power</small><b id="p1">0</b></div>
+<div class="stat"><small>Bulb 2 power</small><b id="p2">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button builds the circuit and switches it on for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#128267;</i><h3>Double the voltage</h3><p>One 10 Ω bulb at 3 V, then 6 V. Twice the push, twice the current, four times the power.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#128161;</i><h3>Bulbs in series</h3><p>Add a second bulb in a line. Total resistance doubles, current halves, both bulbs get dim.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#127775;</i><h3>Bulbs in parallel</h3><p>Put the second bulb side by side instead. Each stays fully bright and the battery gives twice the current.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#128293;</i><h3>Blow the fuse</h3><p>Two low-resistance bulbs in parallel at 12 V. The current passes 2 A and the fuse melts to protect the circuit.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li><b>Current</b> I (amps) is the flow of charge. <b>Voltage</b> V (volts) is the push. <b>Resistance</b> R (ohms) opposes the flow.</li>
+<li><b>Ohm's law</b>: <b>V = I R</b>, so I = V / R.</li>
+<li>Double the voltage: double the current (for a fixed resistance).</li>
+<li><b>Series</b>: resistances add, R = R₁ + R₂. The same current flows through every part.</li>
+<li>In series the battery voltage is shared: V = V₁ + V₂. Adding bulbs makes them all dimmer.</li>
+<li><b>Parallel</b>: 1/R = 1/R₁ + 1/R₂. Total resistance is less than either branch.</li>
+<li>In parallel each branch gets the full battery voltage, and the currents add: I = I₁ + I₂.</li>
+<li><b>Power</b> P = V I = I² R (watts). A fuse melts when the current gets dangerously high.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Ideal battery and wires, bulbs treated as fixed resistors, 2 A fuse. Moving dots show electrons (they flow from − to +). Space switches the circuit on or off.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+let mode='single',on=true,blown=false,last=0,off=0,score=0,target=null;const FUSE=2;
+function solve(){const V=val('V'),R1=val('R1'),R2=val('R2');
+if(mode=='single')return{R:R1,I:V/R1,b1:{V,I:V/R1},b2:null};
+if(mode=='series'){const R=R1+R2,I=V/R;return{R,I,b1:{V:I*R1,I},b2:{V:I*R2,I}}}
+const R=1/(1/R1+1/R2);return{R,I:V/R,b1:{V,I:V/R1},b2:{V,I:V/R2}}}
+const live=()=>on&&!blown;
+function upd(){const s=solve();$('#Vo').textContent=val('V')+' V';$('#R1o').textContent=val('R1')+' Ω';$('#R2o').textContent=val('R2')+' Ω';$('#r2w').hidden=mode=='single';
+if(live()&&s.I>FUSE){blown=true;say('POP! '+s.I.toFixed(2)+' A is more than the 2 A fuse can take. It melted and broke the circuit. Lower the current, then replace the fuse.')}
+const L=live(),f=(x,u)=>L?x.toFixed(2)+' '+u:'0 '+u;
+$('#sI').textContent=f(s.I,'A');$('#sR').textContent=s.R.toFixed(2)+' Ω';$('#sP').textContent=f(val('V')*s.I,'W');
+$('#s1').textContent=L?s.b1.V.toFixed(2)+' V / '+s.b1.I.toFixed(2)+' A':'off';$('#p1').textContent=f(s.b1.V*s.b1.I,'W');
+$('#s2').textContent=s.b2?(L?s.b2.V.toFixed(2)+' V / '+s.b2.I.toFixed(2)+' A':'off'):'-';$('#p2').textContent=s.b2?f(s.b2.V*s.b2.I,'W'):'-';
+$('#sw').textContent=on?'Switch off':'Switch on';math();check()}
+['V','R1','R2'].forEach(i=>$('#'+i).addEventListener('input',upd));
+chipGroup('#modes',m=>{mode=m;markChip('#modes',m);upd();say({single:'One bulb across the battery.',series:'Two bulbs in a line: the same current goes through both.',parallel:'Two bulbs side by side: each gets the full battery voltage.'}[m])});
+function sw(){on=!on;upd();say(on?(blown?'Switched on, but the fuse is blown. Replace it first.':'Circuit closed: current flows.'):'Switch open: no complete loop, so no current.')}
+$('#sw').onclick=sw;onSpace(sw);$('#fuse').onclick=()=>{blown=false;upd();if(!blown)say('New fuse fitted.')};
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;off+=dt;if(W)draw();requestAnimationFrame(frame)}
+function pathLen(p){let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L}
+function pointAt(p,d){for(let i=1;i<p.length;i++){const l=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);if(d<=l){const k=d/l;return[p[i-1][0]+(p[i][0]-p[i-1][0])*k,p[i-1][1]+(p[i][1]-p[i-1][1])*k]}d-=l}return p[p.length-1]}
+function bulb(x,y,P,label,b,side){const glow=live()?Math.min(1,P/3):0;if(glow>0){const g=cx.createRadialGradient(x,y,4,x,y,30+glow*40);g.addColorStop(0,`rgba(255,201,60,${.85*glow})`);g.addColorStop(1,'rgba(255,201,60,0)');cx.fillStyle=g;cx.beginPath();cx.arc(x,y,30+glow*40,0,7);cx.fill()}
+cx.fillStyle=glow>0?`rgb(255,${Math.round(255-55*glow)},${Math.round(200-150*glow)})`:'#f2efe6';cx.strokeStyle=INK;cx.lineWidth=2.5;cx.beginPath();cx.arc(x,y,18,0,7);cx.fill();cx.stroke();
+cx.strokeStyle=INK;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x-12,y+12);cx.lineTo(x+12,y-12);cx.moveTo(x-12,y-12);cx.lineTo(x+12,y+12);cx.stroke();
+const mt=live()?b.V.toFixed(1)+' V · '+b.I.toFixed(2)+' A':'0 V · 0 A';if(side&&W>=600){txt(label,x+26,y-4,INK,'800 12px Figtree','left');if($('#meters').checked)txt(mt,x+26,y+12,DBL,'700 11px Figtree','left')}else if(side){txt(label.split(' ·')[0].replace('Bulb ','B'),x-24,y+4,INK,'800 12px Figtree','right')}else{txt(label,x,y-26,INK,'800 12px Figtree');if($('#meters').checked)txt(mt,x,y+36,DBL,'700 11px Figtree')}}
+function draw(){paper();const s=solve(),Lx=W*.16,Rx=W*.84,T=H*.18,B=H*.84,My=(T+B)/2,Xa=W*.58,swx=W*.34;
+let paths;if(mode=='parallel')paths=[[[Lx,B],[Lx,T],[Xa,T],[Xa,B],[Lx,B]],[[Lx,B],[Lx,T],[Rx,T],[Rx,B],[Lx,B]]];else paths=[[[Lx,B],[Lx,T],[Rx,T],[Rx,B],[Lx,B]]];
+cx.strokeStyle=INK;cx.lineWidth=4;paths.forEach(p=>{cx.beginPath();p.forEach((q,i)=>i?cx.lineTo(q[0],q[1]):cx.moveTo(q[0],q[1]));cx.stroke()});
+// switch gap
+cx.fillStyle='#fbf6e6';cx.fillRect(swx-14,T-6,28,12);cx.strokeStyle=INK;cx.lineWidth=4;cx.beginPath();cx.moveTo(swx-14,T);cx.lineTo(on?swx+14:swx+10,on?T:T-18);cx.stroke();[swx-14,swx+14].forEach(x=>{cx.fillStyle=INK;cx.beginPath();cx.arc(x,T,4,0,7);cx.fill()});txt(on?'switch: on':'switch: off',swx,T-22,INK,'700 11px Figtree');
+// fuse
+const fx=(swx+(mode=='parallel'?Xa:Rx))/2;cx.fillStyle=blown?'#d9d4c4':'#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(fx-18,T-8,36,16);cx.strokeRect(fx-18,T-8,36,16);cx.strokeStyle=blown?DOR:INK;cx.beginPath();if(blown){cx.moveTo(fx-12,T);cx.lineTo(fx-3,T+4);cx.moveTo(fx+3,T-4);cx.lineTo(fx+12,T)}else{cx.moveTo(fx-14,T);cx.lineTo(fx+14,T)}cx.stroke();txt(blown?'fuse BLOWN':'2 A fuse',fx,T-14,blown?DOR:INK,'700 11px Figtree');
+// battery
+cx.fillStyle='#fbf6e6';cx.fillRect(Lx-22,My-18,44,36);cx.fillStyle=INK;cx.fillRect(Lx-22,My-10,44,4);cx.fillRect(Lx-12,My+6,24,4);txt('+',Lx+30,My-4,DOR,'800 16px Figtree');txt('−',Lx+30,My+14,DBL,'800 16px Figtree');txt(val('V')+' V',Lx-30,My+5,INK,'800 14px Figtree','right');
+// electrons: spacing fixed, speed ∝ branch current, moving from − to + outside the battery
+const bulbs=mode=='single'?[[Rx,My]]:mode=='series'?[[(fx+Rx)/2+20,T],[Rx,My]]:[[Xa,My],[Rx,My]];if($('#dots').checked&&live()){const brI=mode=='parallel'?[s.b1.I,s.b2.I]:[s.I];paths.forEach((p,i)=>{const L=pathLen(p),sp=brI[i]*90,n=Math.floor(L/26);cx.fillStyle=BL;for(let k=0;k<n;k++){let d=(k*26-off*sp)%L;if(d<0)d+=L;const q=pointAt(p,d);if(Math.abs(q[0]-Lx)<3&&Math.abs(q[1]-My)<20)continue;if(bulbs.some(b=>Math.hypot(q[0]-b[0],q[1]-b[1])<22))continue;cx.beginPath();cx.arc(q[0],q[1],3.2,0,7);cx.fill()}})}
+// bulbs
+if(mode=='single')bulb(Rx,My,s.b1.V*s.b1.I,'Bulb 1 · '+val('R1')+' Ω',s.b1,1);
+if(mode=='series'){bulb((fx+Rx)/2+20,T,s.b1.V*s.b1.I,'Bulb 1 · '+val('R1')+' Ω',s.b1);bulb(Rx,My,s.b2.V*s.b2.I,'Bulb 2 · '+val('R2')+' Ω',s.b2,1)}
+if(mode=='parallel'){bulb(Xa,My,s.b1.V*s.b1.I,'Bulb 1 · '+val('R1')+' Ω',s.b1,1);bulb(Rx,My,s.b2.V*s.b2.I,'Bulb 2 · '+val('R2')+' Ω',s.b2,1)}
+if($('#meters').checked){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.beginPath();cx.arc(Lx,(My+B)/2+10,16,0,7);cx.fill();cx.stroke();txt('A',Lx,(My+B)/2+15,INK,'800 13px Figtree');txt(live()?s.I.toFixed(2)+' A':'0 A',Lx+24,(My+B)/2+15,DTL,'800 13px Figtree','left')}}
+function newT(){const ms=['single','series','parallel'];mode=ms[Math.floor(Math.random()*3)];markChip('#modes',mode);blown=false;on=true;target=[.2,.25,.3,.4,.5,.6,.75,1,1.2,1.5][Math.floor(Math.random()*10)];upd();say('Challenge ('+{single:'one bulb',series:'series',parallel:'parallel'}[mode]+'): make the battery current exactly '+target+' A (within 2%). Change V, R₁ and R₂.');$('#score').textContent='Hits '+score}
+function check(){if(!target||!chalOn()||!live())return;const I=solve().I;if(Math.abs(I-target)/target<=.02){score++;$('#score').textContent='Hits '+score;say('Exactly '+I.toFixed(3)+' A! New circuit coming...');target=null;later(newT,2400)}}
+$('#chal').onclick=()=>toggleChal(newT,()=>{target=null;say('Challenge off.')});
+function setv(m,o,msg){clearLater();toLab();if(chalOn())$('#chal').click();mode=m;markChip('#modes',m);for(const k in o)$('#'+k).value=o[k];on=true;blown=false;upd();if(!blown)say(msg)}
+function xp(n){if(n==1){setv('single',{V:3,R1:10},'3 V across 10 Ω: I = 0.3 A, P = 0.9 W.');later(()=>{setv('single',{V:6,R1:10},'6 V across 10 Ω: I = 0.6 A (double), P = 3.6 W (four times). Much brighter.')},2800)}
+if(n==2){setv('single',{V:6,R1:10},'One 10 Ω bulb at 6 V: 0.6 A, 3.6 W.');later(()=>{setv('series',{V:6,R1:10,R2:10},'Two 10 Ω bulbs in series: 20 Ω total, 0.3 A, each bulb only 0.9 W. Both much dimmer.')},2800)}
+if(n==3){setv('single',{V:6,R1:10},'One 10 Ω bulb at 6 V: 0.6 A.');later(()=>{setv('parallel',{V:6,R1:10,R2:10},'Two 10 Ω bulbs in parallel: 5 Ω total, 1.2 A from the battery. Each bulb still gets 6 V and stays fully bright.')},2800)}
+if(n==4){setv('parallel',{V:6,R1:8,R2:8},'Two 8 Ω bulbs in parallel at 6 V: 1.5 A. Now turning up the voltage...');later(()=>{$('#V').value=9;upd()},1800);later(()=>{$('#V').value=12;upd()},3400)}}
+function math(){const s=solve(),V=val('V'),R1=val('R1'),R2=val('R2');let h='';
+if(mode=='single')h=`Ohm's law: I = V / R = ${V} / ${R1} = <b>${s.I.toFixed(3)} A</b><br>Power: P = V I = ${V} × ${s.I.toFixed(3)} = <b>${(V*s.I).toFixed(2)} W</b>`;
+if(mode=='series')h=`Total resistance: R = R₁ + R₂ = ${R1} + ${R2} = <b>${s.R} Ω</b><br>Current (same everywhere): I = V / R = ${V} / ${s.R} = <b>${s.I.toFixed(3)} A</b><br>Voltage shared: V₁ = I R₁ = <b>${s.b1.V.toFixed(2)} V</b>, V₂ = I R₂ = <b>${s.b2.V.toFixed(2)} V</b> (adds to ${V} V)<br>Powers: P₁ = <b>${(s.b1.V*s.I).toFixed(2)} W</b>, P₂ = <b>${(s.b2.V*s.I).toFixed(2)} W</b>`;
+if(mode=='parallel')h=`Total resistance: 1/R = 1/${R1} + 1/${R2} → R = <b>${s.R.toFixed(2)} Ω</b> (less than either bulb)<br>Each branch gets ${V} V: I₁ = ${V} / ${R1} = <b>${s.b1.I.toFixed(3)} A</b>, I₂ = ${V} / ${R2} = <b>${s.b2.I.toFixed(3)} A</b><br>Battery current: I = I₁ + I₂ = <b>${s.I.toFixed(3)} A</b><br>Powers: P₁ = <b>${(V*s.b1.I).toFixed(2)} W</b>, P₂ = <b>${(V*s.b2.I).toFixed(2)} W</b>`;
+h+=`<br><em>${s.I>FUSE?'Over 2 A: the fuse blows.':blown?'Fuse blown: press Replace fuse.':!on?'Switch is off: no current flows.':'Under the 2 A fuse limit: safe.'}</em>`;$('#math').innerHTML=h}
+upd();say('The circuit is on. Change the voltage and resistances, or switch modes.');requestAnimationFrame(frame);
+
+const Q=[["A 12 V battery is connected to a 4 Ω resistor. What is the current?", ["0.33 A", "3 A", "16 A", "48 A"], 1, "I = V / R = 12 / 4 = 3 A."], ["Two 10 Ω bulbs in series have a total resistance of...", ["5 Ω", "10 Ω", "20 Ω", "100 Ω"], 2, "In series, resistances add: 10 + 10 = 20 Ω."], ["Two 10 Ω bulbs in parallel have a total resistance of...", ["5 Ω", "10 Ω", "20 Ω", "0 Ω"], 0, "1/R = 1/10 + 1/10 = 1/5, so R = 5 Ω."], ["Why are house lights wired in parallel?", ["To make them dimmer", "So each gets full voltage and works on its own", "To use less wire", "To increase resistance"], 1, "In parallel every light gets the full voltage, and one failing does not switch off the others."], ["A bulb has 6 V across it and 0.5 A through it. Its power is...", ["3 W", "6.5 W", "12 W", "0.08 W"], 0, "P = V I = 6 × 0.5 = 3 W."]];
+const QDONE="Bright spark. Try the current challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

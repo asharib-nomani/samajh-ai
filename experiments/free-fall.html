@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Fall and Air Resistance</title>
+<meta name="description" content="Drop a ball, a feather, a skydiver and a parachute. See why everything falls together without air, and how drag creates terminal velocity.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🪂">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Drop it.<br>Feel the <span>drag.</span></h1>
+<p>Race a bowling ball against a feather, on Earth and on the Moon. Watch air resistance set a speed limit.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start dropping</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="objs"><button data-v="ball" class="on">Bowling ball</button><button data-v="feather">Feather</button><button data-v="sky">Skydiver</button><button data-v="chute">Parachute</button></div>
+<canvas id="cv" aria-label="Free fall simulation with two drop lanes"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="h">Drop height <output id="ho"></output></label><input type="range" id="h" min="5" max="1000" step="5" value="50"></div>
+</div>
+<div class="row chips" id="worlds"><button data-v="earth" class="on">Earth with air</button><button data-v="vac">Earth, no air (vacuum)</button><button data-v="moon">Moon (no air)</button></div>
+<div class="tog"><label><input type="checkbox" id="vec" checked> Force arrows</label><label><input type="checkbox" id="slow"> Slow motion</label></div>
+<div class="row"><button class="go" id="drop">Drop</button><button id="reset">Reset</button><button id="chal">Timing challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Fall time</small><b id="sT">-</b></div>
+<div class="stat big"><small>Impact speed</small><b id="sI">-</b></div>
+<div class="stat big"><small>Terminal velocity</small><b id="sV">-</b></div>
+<div class="stat"><small>Speed now</small><b id="sS">0</b></div>
+<div class="stat"><small>Drag force now</small><b id="sD">0</b></div>
+<div class="stat"><small>Acceleration now</small><b id="sA">0</b></div>
+<div class="stat"><small>Height now</small><b id="sH">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button drops two objects side by side so you can compare.</p>
+<div class="grid">
+<div class="card idea"><i>&#129718;</i><h3>Ball vs feather</h3><p>Drop both from 20 m in air. The feather drifts down while the ball plunges.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#127769;</i><h3>Hammer and feather on the Moon</h3><p>No air on the Moon: the ball and the feather land at exactly the same moment.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#129666;</i><h3>Terminal velocity</h3><p>A skydiver from 1000 m speeds up, then stops speeding up at about 150 km/h.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#127746;</i><h3>Open the parachute</h3><p>Skydiver vs parachute from 300 m. A huge area means a tiny terminal velocity.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>Without air, every object falls with the same acceleration g, whatever its mass.</li>
+<li>Falling from rest with no air: <b>v = g t</b>, <b>h = ½ g t²</b>, so t = √(2h / g).</li>
+<li>Air pushes back with a <b>drag force</b> that grows with speed: F = ½ ρ C<sub>d</sub> A v².</li>
+<li>As the object speeds up, drag grows until it equals the weight. Then the net force is zero.</li>
+<li>At that point the object stops accelerating and falls at <b>terminal velocity</b>: v<sub>t</sub> = √(2mg / ρC<sub>d</sub>A).</li>
+<li>A large area (parachute, feather) gives a small terminal velocity. A heavy, compact object (ball) a large one.</li>
+<li>On the Moon there is no air, so a hammer and a feather land together (Apollo 15 did this in 1971).</li>
+<li>Acceleration is greatest at the start of a fall in air and drops to zero at terminal velocity.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Drag force ½ρC<sub>d</sub>Av² with sea-level air (ρ = 1.2 kg/m³). Objects do not tumble. Space drops.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+const RHO=1.2,OB={ball:{n:'Bowling ball',m:7,A:.036,cd:.47,c:OR},feather:{n:'Feather',m:.005,A:.01,cd:1.4,c:'#f2d0a7'},sky:{n:'Skydiver',m:80,A:.7,cd:1,c:BL},chute:{n:'Parachute',m:80,A:25,cd:1.5,c:'#ff8fab'}};
+const WD={earth:{n:'Earth',g:9.8,air:true},vac:{n:'Earth vacuum',g:9.8,air:false},moon:{n:'Moon',g:1.62,air:false}};
+let obj='ball',world='earth',lanes=[],run=false,last=0,score=0,target=null;
+function mk(o,w,label){return{o,w,y:0,v:0,t:0,done:false,hist:[],label:label||OB[o].n}}
+const vt=(o,w)=>WD[w].air?Math.sqrt(2*OB[o].m*WD[w].g/(RHO*OB[o].cd*OB[o].A)):Infinity;
+const drag=(o,w,v)=>WD[w].air?.5*RHO*OB[o].cd*OB[o].A*v*v:0;
+function predict(o,w,h){let y=0,v=0,t=0;const g=WD[w].g,m=OB[o].m;while(y<h&&t<600){const a=g-drag(o,w,v)/m;v+=a*.002;y+=v*.002;t+=.002}return{t,v}}
+function upd(){$('#ho').textContent=val('h')+' m';const p=predict(obj,world,val('h')),v=vt(obj,world);
+$('#sT').textContent=p.t.toFixed(2)+' s';$('#sI').textContent=p.v.toFixed(1)+' m/s';$('#sV').textContent=isFinite(v)?v.toFixed(1)+' m/s':'none (no air)';math()}
+$('#h').addEventListener('input',()=>{if(!run)reset0();upd()});
+chipGroup('#objs',v=>{obj=v;markChip('#objs',v);if(!run)reset0();upd()});chipGroup('#worlds',v=>{world=v;markChip('#worlds',v);if(!run)reset0();upd()});
+function reset0(){lanes=[mk(obj,world)];run=false}
+function drop(){if(run)return;if(lanes.length<2||lanes[0].o!=obj||lanes[0].w!=world)lanes=[mk(obj,world)].concat(lanes.slice(1).map(l=>mk(l.o,l.w,l.label)));else lanes=lanes.map(l=>mk(l.o,l.w,l.label));run=true;say('Dropped from '+val('h')+' m...')}
+$('#drop').onclick=drop;$('#reset').onclick=()=>{reset0();say('Reset.')};onSpace(drop);
+function finish(){run=false;const a=lanes[0];if(lanes.length>1){const b=lanes[1];say(a.label+': '+a.t.toFixed(2)+' s. '+b.label+': '+b.t.toFixed(2)+' s. '+(Math.abs(a.t-b.t)<.02?'They landed together!':''))}else say('Landed after '+a.t.toFixed(2)+' s at '+a.v.toFixed(1)+' m/s ('+(a.v*3.6).toFixed(0)+' km/h).');
+if(target)checkT(a)}
+function checkT(a){if(Math.abs(a.t-target)/target<=.03){score++;$('#score').textContent='Hits '+score;say('Bang on: '+a.t.toFixed(2)+' s! New target coming...');later(newT,2200)}else say('Took '+a.t.toFixed(2)+' s, target '+target.toFixed(1)+' s. '+(a.t<target?'Too quick: go higher or use more drag.':'Too slow: go lower or less drag.'))}
+function newT(){target=[2,3,4,5,6,8,10,15][Math.floor(Math.random()*8)];lanes=[mk(obj,world)];say('Challenge: make your object take exactly '+target+' s to land (within 3%). Choose the object, the world and the height, then drop.');$('#score').textContent='Hits '+score}
+$('#chal').onclick=()=>toggleChal(newT,()=>{target=null;say('Challenge off.')});
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0)*($('#slow').checked?.25:1);last=now;const h=val('h');
+if(run){lanes.forEach(l=>{if(l.done)return;const g=WD[l.w].g,m=OB[l.o].m,n=20;for(let i=0;i<n;i++){const a=g-drag(l.o,l.w,l.v)/m,d=dt/n;l.v+=a*d;l.y+=l.v*d;l.t+=d;if(l.y>=h){l.y=h;l.done=true;break}}l.hist.push([l.t,l.v])});if(lanes.every(l=>l.done))finish()}
+if(W)draw();requestAnimationFrame(frame)}
+function draw(){const h=val('h'),top=30,bot=H-36,n=lanes.length,gw=W<600?0:Math.min(230,W*.26),lw=(W-gw-24)/Math.max(2,n);
+sky(world=='moon'?'#1c2340':'#bfe6ff',world=='moon'?'#3a4466':'#fff5d6');
+cx.fillStyle=world=='moon'?'#9c9ca8':'#4f9d5c';cx.fillRect(0,bot,W,H-bot);cx.fillStyle=INK;cx.fillRect(0,bot,W,3);
+const Y=y=>top+y/h*(bot-top);
+// height scale
+const st=[1,2,5,10,20,50,100,200,500].find(s=>h/s<=8)||500;for(let m=0;m<=h;m+=st){cx.fillStyle=world=='moon'?'#fff':INK;cx.fillRect(4,Y(h-m),8,2);txt(m+' m',16,Y(h-m)+4,world=='moon'?'#fff':INK,'600 11px Figtree','left')}
+lanes.forEach((l,i)=>{const x=60+lw*(i+.5)-30,y=Y(l.y),o=OB[l.o];
+txt(l.label+(WD[l.w].n!=WD[world].n?' · '+WD[l.w].n:''),x,18,world=='moon'?'#fff':INK,'800 12px Figtree');
+cx.save();cx.translate(x,y);cx.strokeStyle=INK;cx.lineWidth=2.5;cx.fillStyle=o.c;
+if(l.o=='ball'){cx.beginPath();cx.arc(0,-12,12,0,7);cx.fill();cx.stroke()}
+else if(l.o=='feather'){cx.rotate(Math.sin(l.t*3)*.5);cx.beginPath();cx.ellipse(0,-10,5,15,0,0,7);cx.fill();cx.stroke();cx.beginPath();cx.moveTo(0,-25);cx.lineTo(0,6);cx.stroke()}
+else{if(l.o=='chute'){cx.beginPath();cx.arc(0,-46,30,Math.PI,0);cx.closePath();cx.fill();cx.stroke();cx.beginPath();cx.moveTo(-28,-46);cx.lineTo(0,-14);cx.lineTo(28,-46);cx.stroke()}
+cx.fillStyle=BL;cx.beginPath();cx.arc(0,-20,7,0,7);cx.fill();cx.stroke();cx.fillRect(-6,-13,12,14);cx.strokeRect(-6,-13,12,14)}
+cx.restore();
+if($('#vec').checked&&!l.done){const m=o.m,g=WD[l.w].g,Wt=m*g,D=drag(l.o,l.w,l.v),k=60/Math.max(Wt,1e-9);arrow(x+22,y-12,0,Wt*k,DBL,'',3);if(D>Wt*.02)arrow(x+30,y-12,0,-Math.min(D,Wt*1.6)*k,DOR,'',3)}
+if(l.done){txt('landed '+l.t.toFixed(2)+' s',x+24,bot-30,INK,'800 13px Figtree','left')}});
+if($('#vec').checked)txt('blue: weight · red: air drag',W-gw-12,H-10,world=='moon'?'#fff':INK,'600 11px Figtree','right');
+if(gw){const gx=W-gw-10,gy=34,gh=Math.min(130,H*.38);box(gx,gy,gw,gh,'speed vs time');const tm=Math.max(2,...lanes.map(l=>l.t)),vm=Math.max(5,...lanes.flatMap(l=>l.hist.map(p=>p[1])))*1.1;
+lanes.forEach((l,i)=>plot(gx+4,gy+18,gw-8,gh-24,l.hist,tm,0,vm,i?TL:OR,2.5));const v=vt(lanes[0].o,lanes[0].w);if(isFinite(v)&&v<vm){const yy=gy+18+(gh-24)*(1-v/vm);cx.setLineDash([4,4]);cx.strokeStyle='rgba(20,33,61,.5)';cx.beginPath();cx.moveTo(gx+4,yy);cx.lineTo(gx+gw-4,yy);cx.stroke();cx.setLineDash([]);txt('terminal',gx+gw-6,yy-4,INK,'600 10px Figtree','right')}}
+const l=lanes[0];if(l){$('#sS').textContent=l.v.toFixed(1)+' m/s';$('#sD').textContent=drag(l.o,l.w,l.v).toFixed(l.o=='feather'?3:1)+' N';$('#sA').textContent=(WD[l.w].g-drag(l.o,l.w,l.v)/OB[l.o].m).toFixed(2)+' m/s²';$('#sH').textContent=(h-l.y).toFixed(1)+' m'}}
+function pair(a,b,h,msg){clearLater();toLab();if(target)$('#chal').click();obj=a[0];world=a[1];markChip('#objs',obj);markChip('#worlds',world);$('#h').value=h;lanes=[mk(a[0],a[1]),mk(b[0],b[1])];run=false;upd();say(msg);later(()=>{lanes=lanes.map(l=>mk(l.o,l.w,l.label));run=true},600)}
+function xp(n){if(n==1)pair(['ball','earth'],['feather','earth'],20,'Ball and feather from 20 m, in air...');
+if(n==2)pair(['ball','moon'],['feather','moon'],20,'Same drop on the Moon. No air at all...');
+if(n==3)pair(['sky','earth'],['ball','vac'],1000,'Skydiver in air vs a ball in a vacuum, from 1000 m. Watch the speed graph flatten for the skydiver.');
+if(n==4)pair(['sky','earth'],['chute','earth'],300,'Skydiver vs open parachute, from 300 m.')}
+function math(){const o=OB[obj],w=WD[world],h=val('h'),t0=Math.sqrt(2*h/w.g),v0=Math.sqrt(2*w.g*h),v=vt(obj,world),p=predict(obj,world,h);
+$('#math').innerHTML=`Weight: W = mg = ${o.m} × ${w.g} = <b>${(o.m*w.g).toFixed(o.m<.1?3:1)} N</b><br>Without air: t = √(2h / g) = √(2 × ${h} / ${w.g}) = <b>${t0.toFixed(2)} s</b>, v = √(2gh) = <b>${v0.toFixed(1)} m/s</b><br>`+
+(w.air?`Terminal velocity: v<sub>t</sub> = √(2mg / ρC<sub>d</sub>A) = √(2 × ${o.m} × ${w.g} / (1.2 × ${o.cd} × ${o.A})) = <b>${v.toFixed(1)} m/s</b> (${(v*3.6).toFixed(0)} km/h)<br><em>With air the simulation takes ${p.t.toFixed(2)} s and lands at ${p.v.toFixed(1)} m/s (${(p.t-t0).toFixed(2)} s slower than without air).</em>`:`<em>No air here, so there is no drag and no terminal velocity. Any object takes ${t0.toFixed(2)} s.</em>`)}
+reset0();upd();say('Pick an object and a height, then press Drop (or Space).');requestAnimationFrame(frame);
+
+const Q=[["In a vacuum, a 10 kg ball and a 1 kg ball are dropped together. Which lands first?", ["The 10 kg ball", "The 1 kg ball", "They land together", "It depends on the height"], 2, "Without air, all objects fall with the same acceleration g."], ["What is the net force on a skydiver falling at terminal velocity?", ["Equal to the weight", "Zero", "Equal to the drag", "Increasing"], 1, "Drag balances the weight, so the net force is zero and speed stays constant."], ["Why does opening a parachute slow a skydiver down?", ["It reduces weight", "It increases area, so drag becomes much bigger", "It adds upward lift from wind", "It reduces gravity"], 1, "Drag depends on area. The large canopy makes drag exceed weight until a slower terminal speed is reached."], ["Ignoring air, how long does it take to fall 20 m on Earth (g ≈ 10 m/s²)?", ["1 s", "2 s", "4 s", "20 s"], 1, "t = √(2h/g) = √(40/10) = 2 s."], ["When is a falling object's acceleration biggest in air?", ["Right at the start", "Halfway down", "Just before landing", "At terminal velocity"], 0, "At the start speed is zero, so there is no drag yet and acceleration equals g."]];
+const QDONE="Gravity guru. Try the timing challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Momentum and Collisions</title>
+<meta name="description" content="Crash two carts together with different masses and speeds. See momentum stay the same while kinetic energy can disappear.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🎱">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Crash carts.<br>Count the <span>momentum.</span></h1>
+<p>Bounce, stick and smash two carts on a track. Total momentum never changes. Kinetic energy is another story.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start crashing</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="types"><button data-v="1" class="on">Bouncy (elastic)</button><button data-v="0.5">Partly bouncy</button><button data-v="0">Sticky (they join)</button></div>
+<canvas id="cv" aria-label="Collision simulation with two carts"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="m1">Cart A mass <output id="m1o"></output></label><input type="range" id="m1" min="0.5" max="5" step="0.5" value="1"></div>
+<div><label for="v1">Cart A velocity <output id="v1o"></output></label><input type="range" id="v1" min="-5" max="5" step="0.5" value="3"></div>
+<div><label for="m2">Cart B mass <output id="m2o"></output></label><input type="range" id="m2" min="0.5" max="5" step="0.5" value="1"></div>
+<div><label for="v2">Cart B velocity <output id="v2o"></output></label><input type="range" id="v2" min="-5" max="5" step="0.5" value="0"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="vec" checked> Velocity arrows</label><label><input type="checkbox" id="slow"> Slow motion</label></div>
+<div class="row"><button class="go" id="go">Crash!</button><button id="reset">Reset</button><button id="chal">Target speed challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Momentum before</small><b id="sPb">0</b></div>
+<div class="stat big"><small>Momentum after</small><b id="sPa">0</b></div>
+<div class="stat big"><small>Kinetic energy lost</small><b id="sKl">0</b></div>
+<div class="stat"><small>A after</small><b id="sA">0</b></div>
+<div class="stat"><small>B after</small><b id="sB">0</b></div>
+<div class="stat"><small>KE before</small><b id="sKb">0</b></div>
+<div class="stat"><small>KE after</small><b id="sKa">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up both carts and runs the crash for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#127921;</i><h3>Newton&#x27;s cradle</h3><p>Equal carts, bouncy crash. The moving cart stops dead and passes all its speed on.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#128666;</i><h3>Truck hits a car</h3><p>A 5 kg cart slams into a 0.5 kg cart at rest. The light cart shoots off fast.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#129529;</i><h3>Sticky crash</h3><p>The carts lock together. Momentum is kept, but half the kinetic energy turns into heat and sound.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#129521;</i><h3>Ping-pong vs wall</h3><p>A light cart hits a heavy one. It bounces straight back almost as fast.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li><b>Momentum</b> p = m v (kg·m/s). It has a direction: here, right is positive and left is negative.</li>
+<li>In any collision with no outside force, <b>total momentum before = total momentum after</b>.</li>
+<li><b>Elastic</b> (bouncy) collisions also keep the total kinetic energy KE = ½mv².</li>
+<li><b>Inelastic</b> collisions lose some kinetic energy to heat, sound and dents.</li>
+<li><b>Perfectly inelastic</b> (sticky): the objects join and move with v = (m₁v₁ + m₂v₂) / (m₁ + m₂).</li>
+<li>Equal masses in an elastic collision swap velocities, like a Newton's cradle.</li>
+<li>A light object hitting a heavy one bounces back; a heavy one hitting a light one barely slows down.</li>
+<li>The force on each cart is equal and opposite (Newton's third law), which is why momentum is conserved.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Carts on a frictionless straight track, collisions in one line. Positive velocity means moving right. Space runs the crash.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+let e=1,carts=null,phase='ready',last=0,tAfter=0,score=0,target=null,trail=[];
+const TL0=-5,TR0=5;
+function after(){const m1=val('m1'),m2=val('m2'),u1=val('v1'),u2=val('v2'),P=m1*u1+m2*u2;return{v1:(P-m2*e*(u1-u2))/(m1+m2),v2:(P+m1*e*(u1-u2))/(m1+m2)}}
+const ke=(m,v)=>.5*m*v*v;
+const f2=x=>(x>=0?'+':'')+x.toFixed(2);
+function upd(){const m1=val('m1'),m2=val('m2'),u1=val('v1'),u2=val('v2'),a=after();
+$('#m1o').textContent=m1+' kg';$('#m2o').textContent=m2+' kg';$('#v1o').textContent=f2(u1)+' m/s';$('#v2o').textContent=f2(u2)+' m/s';
+const meet=u1>u2;$('#sPb').textContent=(m1*u1+m2*u2).toFixed(2)+' kg·m/s';$('#sKb').textContent=(ke(m1,u1)+ke(m2,u2)).toFixed(2)+' J';
+if(meet){$('#sPa').textContent=(m1*a.v1+m2*a.v2).toFixed(2)+' kg·m/s';$('#sA').textContent=f2(a.v1)+' m/s';$('#sB').textContent=f2(a.v2)+' m/s';$('#sKa').textContent=(ke(m1,a.v1)+ke(m2,a.v2)).toFixed(2)+' J';$('#sKl').textContent=(ke(m1,u1)+ke(m2,u2)-ke(m1,a.v1)-ke(m2,a.v2)).toFixed(2)+' J'}
+else['sPa','sA','sB','sKa','sKl'].forEach(i=>$('#'+i).textContent='no crash');
+if(phase!='run')reset0();math()}
+['m1','m2','v1','v2'].forEach(i=>$('#'+i).addEventListener('input',upd));
+chipGroup('#types',v=>{e=+v;markChip('#types',v);upd()});
+function reset0(){carts={x1:-2.2,x2:2.2,v1:val('v1'),v2:val('v2')};phase='ready';tAfter=0}
+function go(){if(phase=='run')return;reset0();if(!(val('v1')>val('v2'))){say('These carts will never meet: A must move right faster than B. Change a velocity.');return}phase='run';say('Carts rolling...')}
+$('#go').onclick=go;$('#reset').onclick=()=>{reset0();say('Reset.')};onSpace(go);
+function frame(now){const dt=Math.min(.04,(now-last)/1000||0)*($('#slow').checked?.25:1);last=now;
+if(phase=='run'||phase=='after'){const w1=.35+val('m1')*.08,w2=.35+val('m2')*.08;carts.x1+=carts.v1*dt;carts.x2+=carts.v2*dt;
+if(phase=='run'&&carts.x2-carts.x1<=w1+w2){const a=after();carts.v1=a.v1;carts.v2=a.v2;phase='after';tAfter=0;
+const lost=ke(val('m1'),val('v1'))+ke(val('m2'),val('v2'))-ke(val('m1'),a.v1)-ke(val('m2'),a.v2);say('Crash! A now moves at '+f2(a.v1)+' m/s, B at '+f2(a.v2)+' m/s. Momentum unchanged'+(lost>.005?', '+lost.toFixed(2)+' J of kinetic energy turned into heat and sound.':', and no kinetic energy lost.'));if(target)checkT(a.v2)}
+if(phase=='after'){tAfter+=dt;if(tAfter>3.5)phase='done'}if(phase=='run'&&(carts.x1<TL0-1||carts.x2>TR0+1))phase='done'}
+if(W)draw();requestAnimationFrame(frame)}
+function draw(){paper();const pad=30,pxm=(W-2*pad)/(TR0-TL0),X=x=>pad+(x-TL0)*pxm,ty=H*.62;
+cx.fillStyle='#8d99ae';cx.fillRect(pad-10,ty,W-2*pad+20,10);cx.strokeStyle=INK;cx.lineWidth=2.5;cx.strokeRect(pad-10,ty,W-2*pad+20,10);
+for(let m=TL0;m<=TR0;m++){cx.fillStyle=INK;cx.fillRect(X(m)-1,ty+10,2,6);txt(m+' m',X(m),ty+30,INK,'600 11px Figtree')}
+const stuck=e==0&&phase!='ready'&&phase!='run';
+[[carts.x1,val('m1'),OR,'A',carts.v1],[carts.x2,val('m2'),BL,'B',carts.v2]].forEach(([x,m,c,l,v])=>{const w=(.35+m*.08)*pxm,h=24+m*7;
+cx.fillStyle=c;cx.strokeStyle=INK;cx.lineWidth=3;cx.fillRect(X(x)-w,ty-h-12,2*w,h);cx.strokeRect(X(x)-w,ty-h-12,2*w,h);
+[-.6,.6].forEach(k=>{cx.fillStyle=INK;cx.beginPath();cx.arc(X(x)+k*w,ty-6,7,0,7);cx.fill()});txt(l+' · '+m+' kg',X(x),ty-h/2-7,'#fff','800 12px Figtree');
+if($('#vec').checked&&Math.abs(v)>.01)arrow(X(x),ty-h-24,v*22,0,l=='A'?DOR:DBL,f2(v)+' m/s',3)});
+if(stuck){cx.fillStyle=YL;cx.fillRect(X((carts.x1+carts.x2)/2)-5,ty-40,10,22)}
+// momentum bars
+const m1=val('m1'),m2=val('m2'),b=[m1*val('v1'),m2*val('v2')],a=after(),af=[m1*a.v1,m2*a.v2],mx=Math.max(5,...b.map(Math.abs),...af.map(Math.abs),Math.abs(b[0]+b[1]))*1.1,bw=Math.min(300,W*.42),bx=W/2-bw/2,by=14;
+box(bx,by,bw,94,'momentum (kg·m/s): before | after');const cx0=bx+bw/2,sc=(bw/2-8)/mx;cx.fillStyle='rgba(20,33,61,.3)';cx.fillRect(cx0-1,by+18,2,72);
+const bar=(y,v,c)=>{cx.fillStyle=c;cx.fillRect(Math.min(cx0,cx0+v*sc),y,Math.abs(v*sc),10)};
+bar(by+24,b[0],OR);bar(by+36,b[1],BL);bar(by+48,b[0]+b[1],INK);const shown=phase=='after'||phase=='done';if(shown){bar(by+64,af[0],OR);bar(by+76,af[1],BL);cx.globalAlpha=.6;bar(by+88-4,af[0]+af[1],INK);cx.globalAlpha=1}
+txt('before',bx+6,by+44,INK,'600 10px Figtree','left');if(shown)txt('after',bx+6,by+82,INK,'600 10px Figtree','left')}
+function checkT(v2){if(Math.abs(v2-target)<=.1){score++;$('#score').textContent='Hits '+score;say('Bullseye! B leaves at '+f2(v2)+' m/s. New target coming...');later(newT,2600)}else say('B leaves at '+f2(v2)+' m/s, target '+f2(target)+' m/s. Adjust and crash again.')}
+function newT(){target=[1,1.5,2,2.5,3,4,5,6][Math.floor(Math.random()*8)];reset0();say('Challenge: make cart B leave the crash at exactly '+target.toFixed(1)+' m/s (±0.1). Any masses, velocities or crash type.');$('#score').textContent='Hits '+score}
+$('#chal').onclick=()=>toggleChal(newT,()=>{target=null;say('Challenge off.')});
+function setup(o,msg){clearLater();toLab();if(target)$('#chal').click();e=o.e;markChip('#types',String(o.e));['m1','v1','m2','v2'].forEach(k=>$('#'+k).value=o[k]);phase='ready';upd();say(msg);later(go,700)}
+function xp(n){if(n==1)setup({e:1,m1:1,v1:3,m2:1,v2:0},'Equal 1 kg carts, bouncy crash...');
+if(n==2)setup({e:1,m1:5,v1:2,m2:.5,v2:0},'5 kg cart at 2 m/s into a 0.5 kg cart at rest...');
+if(n==3)setup({e:0,m1:1,v1:4,m2:1,v2:0},'Sticky crash: 1 kg at 4 m/s into 1 kg at rest...');
+if(n==4)setup({e:1,m1:.5,v1:3,m2:5,v2:0},'A light 0.5 kg cart hits a heavy 5 kg cart...')}
+function math(){const m1=val('m1'),m2=val('m2'),u1=val('v1'),u2=val('v2'),P=m1*u1+m2*u2,a=after(),K0=ke(m1,u1)+ke(m2,u2),K1=ke(m1,a.v1)+ke(m2,a.v2);
+$('#math').innerHTML=`Momentum before: m₁v₁ + m₂v₂ = ${m1} × ${u1} + ${m2} × ${u2} = <b>${P.toFixed(2)} kg·m/s</b><br>`+(u1>u2?
+`After (bounciness e = ${e}): v₁' = <b>${f2(a.v1)} m/s</b>, v₂' = <b>${f2(a.v2)} m/s</b><br>Momentum after: ${m1} × ${a.v1.toFixed(2)} + ${m2} × ${a.v2.toFixed(2)} = <b>${(m1*a.v1+m2*a.v2).toFixed(2)} kg·m/s</b> <em>(same)</em><br>Kinetic energy: before ½m₁v₁² + ½m₂v₂² = <b>${K0.toFixed(2)} J</b>, after <b>${K1.toFixed(2)} J</b> → <em>${(K0-K1)<.005?'none lost (elastic)':(K0-K1).toFixed(2)+' J ('+((K0-K1)/K0*100).toFixed(0)+'%) became heat and sound'}</em>`
+:`<em>A is not catching up with B, so they never collide.</em>`)}
+upd();say('Set masses and velocities, pick a crash type, then press Crash! (or Space).');requestAnimationFrame(frame);
+
+const Q=[["A 2 kg cart moves at 3 m/s. What is its momentum?", ["1.5 kg·m/s", "5 kg·m/s", "6 kg·m/s", "9 kg·m/s"], 2, "p = m v = 2 × 3 = 6 kg·m/s."], ["In a sticky collision, what is always conserved?", ["Kinetic energy", "Momentum", "Speed of each cart", "Nothing"], 1, "Momentum is conserved in every collision with no outside force. Kinetic energy is not."], ["A 1 kg cart at 4 m/s sticks to a 1 kg cart at rest. Their speed afterwards is...", ["1 m/s", "2 m/s", "4 m/s", "8 m/s"], 1, "v = (1 × 4 + 1 × 0) / 2 = 2 m/s."], ["Two equal carts collide elastically; one was at rest. After the crash...", ["Both move at half speed", "The moving cart stops and the other takes its speed", "Both stop", "Both bounce back"], 1, "Equal masses in an elastic collision swap velocities."], ["Where does the 'lost' kinetic energy go in an inelastic collision?", ["It disappears", "Into momentum", "Into heat, sound and deformation", "Into extra speed"], 2, "Energy is never destroyed. It turns into other forms such as heat and sound."]];
+const QDONE="Momentum master. Try the target speed challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

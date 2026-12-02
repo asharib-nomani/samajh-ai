@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Refraction and Snell&#x27;s Law</title>
+<meta name="description" content="Shine a laser from air into water, glass and diamond. Measure how light bends, find the critical angle and trap light with total internal reflection.">
+<meta name="lab:category" content="Optics">
+<meta name="lab:emoji" content="🔦">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Aim the laser.<br>Watch light <span>bend.</span></h1>
+<p>Shine light between air, water, glass and diamond. Measure the bend, then trap the beam inside with total internal reflection.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Switch on the laser</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="top"><span style="font-weight:800;align-self:center">Top:</span><button data-v="1.00" class="on">Air</button><button data-v="1.33">Water</button><button data-v="1.50">Glass</button><button data-v="2.42">Diamond</button></div>
+<div class="row chips" id="bot"><span style="font-weight:800;align-self:center">Bottom:</span><button data-v="1.00">Air</button><button data-v="1.33" class="on">Water</button><button data-v="1.50">Glass</button><button data-v="2.42">Diamond</button></div>
+<canvas id="cv" aria-label="Laser ray refracting at a boundary between two materials"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="ang">Angle of incidence θ₁ <output id="ango"></output></label><input type="range" id="ang" min="0" max="89" step="0.5" value="40"></div>
+<div id="gw" hidden><label for="guess">Your guess for the mystery n <output id="guesso"></output></label><input type="range" id="guess" min="1.1" max="2.5" step="0.01" value="1.5"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="refl" checked> Show reflected ray</label><label><input type="checkbox" id="angs" checked> Show angles</label></div>
+<div class="row"><button class="go" id="sweep">Sweep the angle</button><button id="check" hidden>Check my guess</button><button id="chal">Mystery material</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Refracted angle θ₂</small><b id="s2">0</b></div>
+<div class="stat big"><small>Critical angle</small><b id="sC">0</b></div>
+<div class="stat big"><small>What happens</small><b id="sW">0</b></div>
+<div class="stat"><small>n top / n bottom</small><b id="sN">0</b></div>
+<div class="stat"><small>Light speed top</small><b id="v1">0</b></div>
+<div class="stat"><small>Light speed bottom</small><b id="v2">0</b></div>
+<div class="stat"><small>Bend</small><b id="sB">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the two materials and the laser angle for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#127754;</i><h3>Into water</h3><p>Air to water at 40°. Light slows down and bends towards the normal (θ₂ ≈ 29°).</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#129343;</i><h3>Out of water</h3><p>Water to air: light speeds up and bends away from the normal. This is why pools look shallow.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#128161;</i><h3>Trap the light</h3><p>Glass to air, sweeping past 42°: the beam can no longer escape. Total internal reflection, like in optical fibre.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#128142;</i><h3>Diamond sparkle</h3><p>Diamond to air: the critical angle is only 24°, so most light bounces around inside. That&#x27;s the sparkle.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li>Light travels slower in denser materials. <b>Refractive index</b> n = c / v (air 1.00, water 1.33, glass 1.50, diamond 2.42).</li>
+<li>Angles are measured from the <b>normal</b>, the dashed line at right angles to the surface.</li>
+<li><b>Snell's law</b>: <b>n₁ sin θ₁ = n₂ sin θ₂</b>.</li>
+<li>Into a slower material (bigger n): light bends <b>towards</b> the normal.</li>
+<li>Into a faster material (smaller n): light bends <b>away</b> from the normal.</li>
+<li>Going from high n to low n, beyond the <b>critical angle</b> sin θ<sub>c</sub> = n₂ / n₁, no light escapes.</li>
+<li>Then all the light reflects back: <b>total internal reflection</b>. Optical fibres and diamonds use it.</li>
+<li>A ray hitting the boundary straight on (0°) does not bend, but it still slows down.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Monochromatic light at a flat boundary, refractive indices for yellow light. Brightness of the reflected beam is approximate. Space sweeps the angle.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+let n1=1.00,n2=1.33,sweep=null,last=0,score=0,mystery=null;
+const NAME={'1.00':'Air','1.33':'Water','1.50':'Glass','2.42':'Diamond'};
+const N2=()=>mystery?mystery.n:n2;
+function calc(){const a=val('ang')*Math.PI/180,s=n1*Math.sin(a)/N2(),tir=s>1;return{a,tir,b:tir?null:Math.asin(s),crit:n1>N2()?Math.asin(N2()/n1):null}}
+const deg=r=>(r*180/Math.PI).toFixed(1)+'°';
+function upd(){const c=calc();$('#ango').textContent=val('ang').toFixed(1)+'°';$('#guesso').textContent=val('guess').toFixed(2);
+$('#s2').textContent=c.tir?'none':deg(c.b);$('#sC').textContent=c.crit!=null?deg(c.crit):'none';$('#sW').textContent=c.tir?'Total internal reflection':val('ang')==0?'Goes straight':(N2()>n1?'Bends towards normal':N2()<n1?'Bends away from normal':'No bending');
+$('#sN').textContent=n1.toFixed(2)+' / '+(mystery?'?':N2().toFixed(2));$('#v1').textContent=(300/n1).toFixed(0)+' 000 km/s';$('#v2').textContent=mystery?'?':(300/N2()).toFixed(0)+' 000 km/s';$('#sB').textContent=c.tir?'-':(Math.abs(c.a-c.b)*180/Math.PI).toFixed(1)+'°';math()}
+$('#ang').addEventListener('input',upd);$('#guess').addEventListener('input',upd);
+chipGroup('#top',v=>{n1=+v;markChip('#top',v);upd()});chipGroup('#bot',v=>{if(mystery)return;n2=+v;markChip('#bot',v);upd()});
+function doSweep(){if(sweep){sweep=null;say('Sweep stopped.');return}sweep={a:0};say('Sweeping from 0° to 89°. Watch the refracted ray'+(n1>N2()?' disappear at the critical angle.':' and the reflected ray.'))}
+$('#sweep').onclick=doSweep;onSpace(doSweep);
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;if(sweep){sweep.a+=dt*14;if(sweep.a>=89){sweep=null;$('#ang').value=89}else $('#ang').value=sweep.a.toFixed(1);upd()}if(W)draw();requestAnimationFrame(frame)}
+function draw(){const cy=H/2,cxm=W/2,c=calc(),R=Math.min(W*.42,H*.36);
+const col=n=>n>=2.4?'#d9f1ff':n>=1.5?'#cfe8e4':n>=1.3?'#bfe6ff':'#fbf6e6';
+cx.fillStyle=col(n1);cx.fillRect(0,0,W,cy);cx.fillStyle=mystery?'#e6dcff':col(N2());cx.fillRect(0,cy,W,H-cy);cx.fillStyle=INK;cx.fillRect(0,cy-1.5,W,3);
+txt((NAME[n1.toFixed(2)]||'')+'  n = '+n1.toFixed(2),12,22,INK,'800 13px Figtree','left');txt(mystery?'Mystery material  n = ?':(NAME[N2().toFixed(2)]||'')+'  n = '+N2().toFixed(2),12,H-12,INK,'800 13px Figtree','left');
+cx.save();cx.setLineDash([6,6]);cx.strokeStyle='rgba(20,33,61,.5)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(cxm,cy-R);cx.lineTo(cxm,cy+R);cx.stroke();cx.restore();txt('normal',cxm+6,cy-R+12,INK,'600 11px Figtree','left');
+const ix=cxm-Math.sin(c.a)*R,iy=cy-Math.cos(c.a)*R;
+// laser body
+cx.save();cx.translate(ix,iy);cx.rotate(Math.atan2(cy-iy,cxm-ix));cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2.5;cx.fillRect(-46,-9,46,18);cx.strokeRect(-46,-9,46,18);cx.restore();
+const beam=(x0,y0,x1,y1,w,al)=>{cx.save();cx.globalAlpha=al;cx.strokeStyle='#e5302a';cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore()};
+beam(ix,iy,cxm,cy,4,1);
+// reflected brightness from Fresnel (unpolarised), approximate
+let Rf=1;if(!c.tir){const ci=Math.cos(c.a),ct=Math.cos(c.b),rs=((n1*ci-N2()*ct)/(n1*ci+N2()*ct))**2,rp=((n1*ct-N2()*ci)/(n1*ct+N2()*ci))**2;Rf=(rs+rp)/2}
+if($('#refl').checked||c.tir)beam(cxm,cy,cxm+Math.sin(c.a)*R,cy-Math.cos(c.a)*R,c.tir?4:2.5,c.tir?1:Math.max(.15,Math.min(1,Rf*4)));
+if(!c.tir)beam(cxm,cy,cxm+Math.sin(c.b)*R,cy+Math.cos(c.b)*R,4,Math.max(.3,1-Rf));
+if($('#angs').checked){cx.lineWidth=2;cx.strokeStyle=DTL;cx.beginPath();cx.arc(cxm,cy,52,-Math.PI/2-c.a,-Math.PI/2);cx.stroke();txt('θ₁ = '+val('ang').toFixed(1)+'°',cxm-60,cy-58,DTL,'800 13px Figtree','right');
+if(!c.tir){cx.strokeStyle=DBL;cx.beginPath();cx.arc(cxm,cy,52,Math.PI/2-c.b,Math.PI/2);cx.stroke();txt('θ₂ = '+(c.b*180/Math.PI).toFixed(1)+'°',cxm+60,cy+70,DBL,'800 13px Figtree','left')}
+else txt('Total internal reflection: no light escapes',cxm+20,cy+40,DOR,'800 14px Figtree','left')}}
+function newM(){mystery={n:+(1.2+Math.random()*1.2).toFixed(2)};n1=1.00;markChip('#top','1.00');markChip('#bot','');$('#gw').hidden=false;$('#check').hidden=false;upd();say('Mystery material below! Shine the laser at a few angles, read θ₁ and θ₂, and use Snell\'s law to work out n. Set your guess and press Check (within 0.03).');$('#score').textContent='Solved '+score}
+$('#check').onclick=()=>{if(!mystery)return;const g=val('guess');if(Math.abs(g-mystery.n)<=.03){score++;$('#score').textContent='Solved '+score;say('Correct! n = '+mystery.n.toFixed(2)+'. New mystery material...');later(newM,2400)}else say('Not quite: your guess '+g.toFixed(2)+' is '+(g<mystery.n?'too low':'too high')+'. Tip: n₂ = n₁ sin θ₁ / sin θ₂.')};
+$('#chal').onclick=()=>toggleChal(newM,()=>{mystery=null;$('#gw').hidden=true;$('#check').hidden=true;markChip('#bot',n2.toFixed(2));upd();say('Challenge off.')});
+function setv(a,b,ang,msg){clearLater();toLab();sweep=null;if(chalOn())$('#chal').click();n1=a;n2=b;markChip('#top',a.toFixed(2));markChip('#bot',b.toFixed(2));$('#ang').value=ang;upd();say(msg)}
+function xp(n){if(n==1)setv(1,1.33,40,'Air to water at 40°: light slows down and bends towards the normal.');
+if(n==2)setv(1.33,1,30,'Water to air at 30°: light speeds up and bends away from the normal. Your eye traces it back, so the pool looks shallower.');
+if(n==3){setv(1.5,1,20,'Glass to air. Sweeping the angle: watch what happens after 41.8°...');sweep={a:20}}
+if(n==4)setv(2.42,1,30,'Diamond to air at 30°. Already past the 24.4° critical angle: the light is trapped and reflects inside.')}
+function math(){const c=calc(),a=val('ang'),sn=n1*Math.sin(c.a);
+if(mystery){$('#math').innerHTML=`Snell's law: n₁ sin θ₁ = n₂ sin θ₂ → n₂ = n₁ sin θ₁ / sin θ₂<br>Here: n₂ = ${n1.toFixed(2)} × sin ${a.toFixed(1)}° / sin ${c.tir?'?':(c.b*180/Math.PI).toFixed(1)+'°'} = <b>${c.tir||a==0?'pick another angle':(sn/Math.sin(c.b)).toFixed(2)}</b><br><em>Your guess: ${val('guess').toFixed(2)}</em>`;return}
+$('#math').innerHTML=`Snell's law: n₁ sin θ₁ = n₂ sin θ₂<br>${n1.toFixed(2)} × sin ${a.toFixed(1)}° = ${sn.toFixed(3)} → sin θ₂ = ${sn.toFixed(3)} / ${N2().toFixed(2)} = <b>${(sn/N2()).toFixed(3)}</b><br>`+(c.tir?`<em>sin θ₂ would be bigger than 1, which is impossible: total internal reflection.</em>`:`θ₂ = sin⁻¹(${(sn/N2()).toFixed(3)}) = <b>${(c.b*180/Math.PI).toFixed(1)}°</b>`)+
+`<br>Critical angle: ${c.crit!=null?`sin θ<sub>c</sub> = n₂ / n₁ = ${N2().toFixed(2)} / ${n1.toFixed(2)} → θ<sub>c</sub> = <b>${deg(c.crit)}</b>`:`<em>none, because light is going into a slower (or equal) material</em>`}<br>Speed of light: top <b>${(300000/n1).toFixed(0)} km/s</b>, bottom <b>${(300000/N2()).toFixed(0)} km/s</b>`}
+upd();say('The laser shines from the top material into the bottom one. Change the angle or materials.');requestAnimationFrame(frame);
+
+const Q=[["Light goes from air into glass. It bends...", ["Away from the normal", "Towards the normal", "Not at all", "Back the way it came"], 1, "Glass has a bigger n, so light slows down and bends towards the normal."], ["Light speed in water (n = 1.33) is about...", ["400 000 km/s", "300 000 km/s", "225 000 km/s", "133 000 km/s"], 2, "v = c / n = 300 000 / 1.33 ≈ 225 000 km/s."], ["What is the critical angle for glass (n = 1.5) to air?", ["30°", "42°", "48°", "60°"], 1, "sin θc = 1 / 1.5 = 0.667, so θc ≈ 41.8°."], ["Total internal reflection can only happen when light goes...", ["From low n to high n", "From high n to low n", "Straight along the normal", "Through a vacuum"], 1, "Only when moving into a faster material can the bent ray reach 90° and vanish."], ["Which device relies on total internal reflection?", ["A plane mirror", "An optical fibre", "A magnifying glass", "A camera flash"], 1, "Light stays trapped inside the fibre by repeated total internal reflection."]];
+const QDONE="Brilliant. Try the mystery-material challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>

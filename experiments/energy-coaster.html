@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Energy on a Roller Coaster</title>
+<meta name="description" content="Release a roller coaster cart from different heights and watch potential energy turn into kinetic energy, with or without friction.">
+<meta name="lab:category" content="Mechanics">
+<meta name="lab:emoji" content="🎢">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--paper:#fbf8ef;--or:#ff6b35;--yl:#ffc93c;--tl:#1fb5a8;--pk:#ff8fab;--bl:#4d8bff}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Figtree,system-ui,sans-serif;color:var(--ink);background:var(--paper);background-image:linear-gradient(rgba(20,33,61,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(20,33,61,.06) 1px,transparent 1px);background-size:28px 28px}
+h1,h2,h3{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+header{padding:56px 0 30px}
+h1{font-size:clamp(38px,7.5vw,84px);font-weight:800;letter-spacing:-.03em}
+h1 span{background:var(--yl);padding:0 .15em;border:3px solid var(--ink);border-radius:12px;display:inline-block;transform:rotate(-2deg);box-shadow:5px 5px 0 var(--ink)}
+header p{max-width:580px;font-size:19px;margin:18px 0 22px}
+.card{background:#fff;border:2.5px solid var(--ink);border-radius:16px;box-shadow:5px 5px 0 var(--ink)}
+button{font:600 15px Figtree,sans-serif;color:var(--ink);background:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:9px 16px;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+button:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+button:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+button.go{background:var(--or);color:#fff;font-size:18px;padding:11px 26px}
+button.on{background:var(--yl)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--bl);outline-offset:2px}
+section{margin:44px 0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+.sub{margin:0 0 20px;max-width:640px}
+#stage{padding:12px}
+canvas{display:block;width:100%;height:clamp(260px,46vw,460px);border-radius:10px;border:2.5px solid var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;align-items:center}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 22px;margin:16px 4px}
+.ctl label{font-weight:600;font-size:14px;display:block}
+.ctl output{float:right;font-family:'Bricolage Grotesque';font-size:18px}
+input[type=range]{width:100%;accent-color:var(--or);height:28px}
+input[type=range]:disabled{opacity:.4}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:6px}
+.stat{border:2px solid var(--ink);border-radius:12px;padding:8px 12px;background:var(--paper)}
+.stat small{display:block;font-size:12px;opacity:.7}
+.stat b{font:800 20px 'Bricolage Grotesque'}
+.stat.big{background:var(--yl)}
+#msg{font-weight:600;min-height:26px;margin:6px 4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.idea{padding:18px}
+.idea i{font-style:normal;font-size:30px}
+.idea h3{font-size:21px;margin:6px 0}
+.idea p{margin:0 0 12px;font-size:15px}
+#math{padding:20px;font:15px/1.9 'Bricolage Grotesque',monospace}
+#math b{background:var(--yl);padding:1px 6px;border-radius:6px}
+#math em{font-style:normal;color:#0d8a7f;font-weight:800}
+#quiz{padding:22px}
+#quiz .opt{display:block;width:100%;text-align:left;margin:9px 0}
+#quiz .ok{background:#b9f0d8}#quiz .no{background:#ffc2c2}
+.pts{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 26px;padding:22px;list-style:none}
+.pts li{padding-left:34px;position:relative}
+.pts li:before{content:"\2714";position:absolute;left:0;top:0;width:24px;height:24px;background:var(--tl);color:#fff;border:2px solid var(--ink);border-radius:50%;text-align:center;font-size:13px;line-height:20px}
+footer{text-align:center;padding:30px 0 50px;font-size:14px;opacity:.7}
+
+.chips button{padding:6px 12px;font-size:14px}
+.tog{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;margin:6px 4px}
+.tog label{cursor:pointer}
+#score{font-weight:800}
+canvas.drag{cursor:grab}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Ride it.<br>Track the <span>energy.</span></h1>
+<p>Drop a coaster cart down hills and valleys. Watch height turn into speed, and friction turn energy into heat.</p>
+<button class="go" onclick="document.getElementById('lab').scrollIntoView({behavior:'smooth'})">Start the ride</button>
+</header>
+
+<section id="lab">
+<div class="card" id="stage">
+
+<div class="row chips" id="tracks"><button data-v="hills" class="on">Hills</button><button data-v="valley">Valley (half-pipe)</button><button data-v="big">Big hill</button></div>
+<canvas id="cv" aria-label="Roller coaster energy simulation"></canvas>
+<div id="msg" aria-live="polite"></div>
+<div class="ctl">
+<div><label for="h0">Start height <output id="h0o"></output></label><input type="range" id="h0" min="5" max="40" step="0.5" value="30"></div>
+<div><label for="v0">Start speed <output id="v0o"></output></label><input type="range" id="v0" min="0" max="15" step="0.5" value="0"></div>
+<div><label for="m">Cart mass <output id="mo"></output></label><input type="range" id="m" min="100" max="1000" step="50" value="500"></div>
+<div><label for="mu">Friction <output id="muo"></output></label><input type="range" id="mu" min="0" max="0.06" step="0.005" value="0"></div>
+</div>
+<div class="tog"><label><input type="checkbox" id="bars" checked> Energy bars</label><label><input type="checkbox" id="vec" checked> Speed arrow</label><label><input type="checkbox" id="slow"> Slow motion</label></div>
+<div class="row"><button class="go" id="go">Release cart</button><button id="reset">Reset</button><button id="chal">Big-hill challenge</button><span id="score"></span></div>
+<div class="stats">
+<div class="stat big"><small>Speed now</small><b id="sV">0</b></div>
+<div class="stat big"><small>Height now</small><b id="sH">0</b></div>
+<div class="stat big"><small>Total energy now</small><b id="sE">0</b></div>
+<div class="stat"><small>Potential energy</small><b id="sP">0</b></div>
+<div class="stat"><small>Kinetic energy</small><b id="sK">0</b></div>
+<div class="stat"><small>Lost to heat</small><b id="sQ">0</b></div>
+<div class="stat"><small>Top speed</small><b id="sX">0</b></div>
+</div>
+
+</div>
+</section>
+
+<section>
+<h2>Try these experiments</h2>
+<p class="sub">Each button sets up the track and sends the cart for you.</p>
+<div class="grid">
+<div class="card idea"><i>&#128260;</i><h3>Half-pipe, no friction</h3><p>Released from 30 m, the cart climbs to exactly 30 m on the other side, again and again.</p><button onclick="xp(1)">Run it</button></div>
+<div class="card idea"><i>&#128293;</i><h3>Half-pipe with friction</h3><p>Same ride with friction: every swing ends a bit lower as energy turns into heat.</p><button onclick="xp(2)">Run it</button></div>
+<div class="card idea"><i>&#9878;&#65039;</i><h3>Heavy vs light cart</h3><p>A 200 kg and a 1000 kg cart on the same track reach exactly the same speeds.</p><button onclick="xp(3)">Run it</button></div>
+<div class="card idea"><i>&#128584;</i><h3>Not high enough</h3><p>Start below the second hill and the cart cannot get over it. It rolls back.</p><button onclick="xp(4)">Run it</button></div>
+</div>
+</section>
+
+<section>
+<h2>The math, live</h2>
+<p class="sub">These numbers use your current settings. Change anything and the working updates.</p>
+<div class="card" id="math"></div>
+</section>
+
+<section>
+<h2>What to remember</h2>
+<ul class="pts card">
+<li><b>Gravitational potential energy</b>: PE = m g h. Higher means more stored energy.</li>
+<li><b>Kinetic energy</b>: KE = ½ m v². Faster means more energy of motion.</li>
+<li>With no friction, <b>PE + KE stays constant</b> (conservation of energy).</li>
+<li>Going down, PE turns into KE: the cart speeds up. Going up, KE turns back into PE: it slows down.</li>
+<li>Speed at any point (no friction): <b>v = √(v₀² + 2g(h₀ − h))</b>. Mass cancels out.</li>
+<li>Without friction, a cart can never climb higher than its starting height (unless it starts moving).</li>
+<li>Friction turns some energy into heat, so total mechanical energy goes down over time.</li>
+<li>Energy is never destroyed: PE + KE + heat is always the same as at the start.</li>
+</ul>
+</section>
+
+<section>
+<h2>Test yourself</h2>
+<div class="card" id="quiz"></div>
+</section>
+<footer>Cart treated as a point on the track, simple rolling friction, no air. Heights and speeds to scale. Space releases the cart.</footer>
+</div>
+
+<script>
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const cv=$('#cv'),cx=cv.getContext('2d');let W=0,H=0;
+function rs(){const d=devicePixelRatio||1,r=cv.getBoundingClientRect();W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',rs);rs();
+const INK='#14213d',OR='#ff6b35',YL='#ffc93c',TL='#1fb5a8',BL='#4d8bff',PK='#ff8fab',DOR='#c23b0c',DTL='#0d8a7f',DBL='#2f5fd0';
+const say=t=>$('#msg').textContent=t;
+const val=id=>+$('#'+id).value;
+let timers=[];const later=(f,ms)=>timers.push(setTimeout(f,ms));const clearLater=()=>{timers.forEach(clearTimeout);timers=[]};
+const toLab=()=>$('#lab').scrollIntoView({behavior:'smooth'});
+function arrow(x,y,dx,dy,c,l,lw){if(Math.hypot(dx,dy)<4)return;cx.save();cx.strokeStyle=cx.fillStyle=c;cx.lineWidth=lw||3.5;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx,y+dy);cx.stroke();const a=Math.atan2(dy,dx);cx.beginPath();cx.moveTo(x+dx,y+dy);cx.lineTo(x+dx-11*Math.cos(a-.45),y+dy-11*Math.sin(a-.45));cx.lineTo(x+dx-11*Math.cos(a+.45),y+dy-11*Math.sin(a+.45));cx.closePath();cx.fill();if(l){cx.font='700 12px Figtree';cx.textAlign='center';cx.fillText(l,x+dx/2,y+dy/2-10)}cx.restore()}
+// Space runs the main action, except while a button or text field has focus.
+function onSpace(fn){addEventListener('keydown',e=>{if(e.code!=='Space')return;const t=e.target;if(t.tagName==='BUTTON'||t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&t.type!=='range'))return;e.preventDefault();fn()})}
+function chipGroup(sel,fn){$$(sel+' button').forEach(b=>b.addEventListener('click',()=>fn(b.dataset.v)))}
+function markChip(sel,v){$$(sel+' button').forEach(b=>b.classList.toggle('on',b.dataset.v==v))}
+function paper(){cx.fillStyle='#fbf6e6';cx.fillRect(0,0,W,H);cx.strokeStyle='rgba(20,33,61,.07)';cx.lineWidth=1;for(let x=0;x<W;x+=28){cx.beginPath();cx.moveTo(x,0);cx.lineTo(x,H);cx.stroke()}for(let y=0;y<H;y+=28){cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke()}}
+function sky(a,b,h){const g=cx.createLinearGradient(0,0,0,h||H);g.addColorStop(0,a||'#bfe6ff');g.addColorStop(1,b||'#fff5d6');cx.fillStyle=g;cx.fillRect(0,0,W,H)}
+function txt(s,x,y,c,f,a){cx.fillStyle=c||INK;cx.font=f||'700 12px Figtree';cx.textAlign=a||'center';cx.fillText(s,x,y)}
+function box(x,y,w,h,title){cx.fillStyle='#fff';cx.strokeStyle=INK;cx.lineWidth=2;cx.fillRect(x,y,w,h);cx.strokeRect(x,y,w,h);if(title)txt(title,x+6,y+13,INK,'700 11px Figtree','left')}
+function plot(x,y,w,h,pts,xmax,ymin,ymax,col,lw){if(pts.length<2)return;cx.save();cx.beginPath();cx.rect(x,y,w,h);cx.clip();cx.strokeStyle=col;cx.lineWidth=lw||2.5;cx.beginPath();pts.forEach((p,i)=>{const X=x+p[0]/xmax*w,Y=y+h-(p[1]-ymin)/(ymax-ymin)*h;i?cx.lineTo(X,Y):cx.moveTo(X,Y)});cx.stroke();cx.restore()}
+function toggleChal(start,stop){const b=$('#chal');if(b.classList.contains('on')){b.classList.remove('on');$('#score').textContent='';stop&&stop()}else{b.classList.add('on');start()}}
+const chalOn=()=>$('#chal').classList.contains('on');
+
+
+const g=9.8,XL=100;let track='hills',bigH=25,cart=null,run=false,last=0,score=0,chal=false,hist=[];
+function pts(){const h0=val('h0');if(track=='hills')return[[0,h0],[14,3],[30,22],[46,4],[62,15],[78,2],[100,9]];if(track=='valley')return[[0,h0],[50,0],[100,h0>30?h0+2:32]];return[[0,h0],[20,1],[50,bigH],[78,1],[100,6]]}
+// smooth track through the control points (cosine interpolation)
+function Y(x){const p=pts();for(let i=0;i<p.length-1;i++){const[a,ya]=p[i],[b,yb]=p[i+1];if(x<=b){const t=(x-a)/(b-a),s=(1-Math.cos(Math.PI*Math.max(0,Math.min(1,t))))/2;return ya+(yb-ya)*s}}return p[p.length-1][1]}
+const slope=x=>(Y(x+.01)-Y(x-.01))/.02;
+function mk(){return{x:1.2,v:Math.max(val('v0'),.3),q:0,vmax:val('v0'),t:0,state:'ready'}}
+function upd(){$('#h0o').textContent=val('h0').toFixed(1)+' m';$('#v0o').textContent=val('v0')+' m/s';$('#mo').textContent=val('m')+' kg';$('#muo').textContent=val('mu').toFixed(3);if(!run){cart=mk();hist=[]}math()}
+['h0','v0','m','mu'].forEach(i=>$('#'+i).addEventListener('input',upd));
+chipGroup('#tracks',v=>{track=v;markChip('#tracks',v);run=false;upd();say({hills:'Several hills. Can the cart get over all of them?',valley:'A half-pipe: the cart swings back and forth.',big:'One big hill in the middle. Will the cart make it over?'}[v])});
+function go(){cart=mk();hist=[];run=true;cart.state='run';say('Released from '+val('h0')+' m'+(val('v0')?' at '+val('v0')+' m/s':'')+'...')}
+$('#go').onclick=go;$('#reset').onclick=()=>{run=false;upd();say('Reset.')};onSpace(go);
+function stepCart(c,dt){const mu=val('mu');for(let i=0;i<20;i++){const d=dt/20,sl=slope(c.x),cos=1/Math.sqrt(1+sl*sl),sin=sl*cos;let a=-g*sin;if(Math.abs(c.v)>1e-3)a-=Math.sign(c.v)*mu*g*cos;else if(Math.abs(g*sin)<=mu*g*cos){c.v=0;continue}
+const v0=c.v;c.v+=a*d;if(v0!==0&&Math.sign(c.v)!==Math.sign(v0)&&Math.abs(g*sin)<=mu*g*cos)c.v=0;const ds=c.v*d;c.q+=mu*val('m')*g*cos*Math.abs(ds);c.x+=ds*cos;c.vmax=Math.max(c.vmax,Math.abs(c.v));c.t+=d;
+if(c.x>=XL){c.x=XL;c.state='out';return}if(c.x<=0){c.x=0;c.v=Math.abs(c.v)*0;c.state='back';return}}}
+function frame(now){const dt=Math.min(.04,(now-last)/1000||0)*($('#slow').checked?.25:1);last=now;
+if(run&&cart.state=='run'){stepCart(cart,dt);hist.push(cart.x);if(cart.state=='out'){run=false;say('Made it over every hill and off the end at '+Math.abs(cart.v).toFixed(1)+' m/s!');if(chal)checkC(true)}
+else if(cart.state=='back'){run=false;say('It rolled all the way back to the start. Not enough energy to get over.');if(chal)checkC(false)}
+else if(Math.abs(cart.v)<.01&&cart.t>1&&Math.abs(slope(cart.x))<.05){run=false;cart.state='stop';say('Stopped at the bottom: friction has turned all the moving energy into heat.')}
+else if(cart.t>40){run=false;say('Still swinging after 40 s.')}}
+if(W)draw();stats();requestAnimationFrame(frame)}
+function E(){const m=val('m'),h=Y(cart.x);return{P:m*g*h,K:.5*m*cart.v*cart.v,Q:cart.q,T0:m*g*val('h0')+.5*m*val('v0')**2}}
+const kj=j=>(j/1000).toFixed(1)+' kJ';
+function stats(){if(!cart)return;const e=E();$('#sV').textContent=Math.abs(cart.v).toFixed(1)+' m/s';$('#sH').textContent=Y(cart.x).toFixed(1)+' m';$('#sE').textContent=kj(e.P+e.K);$('#sP').textContent=kj(e.P);$('#sK').textContent=kj(e.K);$('#sQ').textContent=kj(e.Q);$('#sX').textContent=cart.vmax.toFixed(1)+' m/s'}
+function draw(){sky();const bw=$('#bars').checked&&W>=600?150:0,pad=16,k=Math.min((W-bw-2*pad)/XL,(H-40)/45),X=x=>pad+x*k,Yp=y=>H-20-y*k;
+cx.fillStyle='#4f9d5c';cx.fillRect(0,H-20,W,20);
+// supports
+cx.strokeStyle='rgba(20,33,61,.35)';cx.lineWidth=2;for(let x=2;x<XL;x+=5){cx.beginPath();cx.moveTo(X(x),Yp(Y(x)));cx.lineTo(X(x),H-20);cx.stroke()}
+cx.strokeStyle=INK;cx.lineWidth=5;cx.beginPath();for(let x=0;x<=XL;x+=.5)x?cx.lineTo(X(x),Yp(Y(x))):cx.moveTo(X(x),Yp(Y(x)));cx.stroke();
+cx.strokeStyle='#c79a63';cx.lineWidth=2;cx.beginPath();for(let x=0;x<=XL;x+=.5)x?cx.lineTo(X(x),Yp(Y(x))-3):cx.moveTo(X(x),Yp(Y(x))-3);cx.stroke();
+// start-height line
+cx.save();cx.setLineDash([6,6]);cx.strokeStyle=DOR;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X(0),Yp(val('h0')));cx.lineTo(X(XL),Yp(val('h0')));cx.stroke();cx.restore();txt('start height '+val('h0')+' m',X(XL)-4,Yp(val('h0'))-6,DOR,'700 11px Figtree','right');
+if(track=='big')txt('hill '+bigH+' m',X(50),Yp(bigH)-14,INK,'800 12px Figtree');
+// cart
+const x=cart.x,y=Y(x),a=Math.atan(slope(x));cx.save();cx.translate(X(x),Yp(y));cx.rotate(-a);cx.fillStyle=OR;cx.strokeStyle=INK;cx.lineWidth=2.5;cx.fillRect(-16,-22,32,16);cx.strokeRect(-16,-22,32,16);cx.fillStyle=INK;[-9,9].forEach(w=>{cx.beginPath();cx.arc(w,-5,4.5,0,7);cx.fill()});cx.restore();
+if($('#vec').checked&&Math.abs(cart.v)>.2){const L=Math.min(80,Math.abs(cart.v)*4)*Math.sign(cart.v);arrow(X(x),Yp(y)-30,Math.cos(a)*L,-Math.sin(a)*L,DTL,Math.abs(cart.v).toFixed(1)+' m/s',3)}
+if(bw){const e=E(),bx=W-bw-8,by=14,bh=H-60,mx=Math.max(e.T0,1);box(bx,by,bw,bh+30,'energy');const cols=[[e.P,BL,'PE'],[e.K,OR,'KE'],[e.Q,DOR,'heat']],w=(bw-30)/3;
+cols.forEach(([v,c,l],i)=>{const hh=v/mx*(bh-30);cx.fillStyle=c;cx.fillRect(bx+10+i*(w+5),by+bh-hh,w,hh);txt(l,bx+10+i*(w+5)+w/2,by+bh+16,INK,'700 11px Figtree')});
+const ty=by+bh-(e.P+e.K+e.Q)/mx*(bh-30);cx.fillStyle=INK;cx.fillRect(bx+6,ty-1,bw-12,2);txt('total',bx+bw-8,ty-4,INK,'600 10px Figtree','right')}}
+function minH(){let lo=bigH-5,hi=45;for(let i=0;i<20;i++){const mid=(lo+hi)/2;$('#h0').value=mid;const c=mk();c.state='run';let n=0;while(c.state=='run'&&n<6000){stepCart(c,.02);n++;if(Math.abs(c.v)<.001&&n>50&&c.x<50)break}if(c.state=='out')hi=mid;else lo=mid}return hi}
+function newC(){const keep=val('h0');track='big';markChip('#tracks','big');bigH=[14,18,20,24,28][Math.floor(Math.random()*5)];$('#mu').value=[0,.01,.02,.03][Math.floor(Math.random()*4)];$('#v0').value=0;chal={min:minH()};$('#h0').value=keep;upd();
+say('Challenge: friction '+val('mu').toFixed(3)+'. Find the LOWEST start height that still gets the cart over the '+bigH+' m hill (within 1.5 m of the true minimum). Each release counts.');$('#score').textContent='Wins '+score}
+function checkC(over){if(!over){say('Rolled back from '+val('h0')+' m. Go higher. (Minimum is somewhere above that.)');return}if(val('h0')-chal.min<=1.5){score++;$('#score').textContent='Wins '+score;say('Made it with just '+(val('h0')-chal.min).toFixed(1)+' m to spare! Minimum was '+chal.min.toFixed(1)+' m. New hill coming...');later(newC,2600)}else say('Over the hill, but you used '+val('h0')+' m. You can start lower and still make it.')}
+$('#chal').onclick=()=>toggleChal(newC,()=>{chal=false;bigH=25;say('Challenge off.')});
+function setup(o,msg){clearLater();toLab();if(chalOn())$('#chal').click();track=o.t;markChip('#tracks',o.t);for(const k of['h0','v0','m','mu'])if(o[k]!=null)$('#'+k).value=o[k];run=false;upd();say(msg);later(()=>{go();say(msg)},600)}
+function xp(n){if(n==1)setup({t:'valley',h0:30,v0:0,m:500,mu:0},'No friction: watch it climb back to the dashed 30 m line every time.');
+if(n==2)setup({t:'valley',h0:30,v0:0,m:500,mu:.04},'With friction: each swing ends lower. The heat bar grows.');
+if(n==3){setup({t:'hills',h0:30,v0:0,m:200,mu:0},'200 kg cart...');later(()=>{$('#m').value=1000;upd();go();say('1000 kg cart: exactly the same speeds at every point. Only the energy in kJ is 5 times bigger.')},6500)}
+if(n==4)setup({t:'hills',h0:20,v0:0,m:500,mu:0},'Starting at 20 m, but the second hill is 22 m tall...')}
+function math(){const m=val('m'),h0=val('h0'),v0=val('v0'),T=m*g*h0+.5*m*v0*v0,lowY=Math.min(...Array.from({length:201},(_,i)=>Y(i/2))),vlow=Math.sqrt(v0*v0+2*g*(h0-lowY)),peak=Math.max(...Array.from({length:181},(_,i)=>Y(10+i/2)));
+$('#math').innerHTML=`Start: PE = mgh = ${m} × 9.8 × ${h0} = <b>${kj(m*g*h0)}</b>, KE = ½mv² = <b>${kj(.5*m*v0*v0)}</b>, total <b>${kj(T)}</b><br>Lowest point (${lowY.toFixed(1)} m): v = √(v₀² + 2g(h₀ − h)) = √(${v0}² + 2 × 9.8 × ${(h0-lowY).toFixed(1)}) = <b>${vlow.toFixed(1)} m/s</b> <em>(no friction, any mass)</em><br>Highest point it could ever reach: h = h₀ + v₀²/2g = <b>${(h0+v0*v0/(2*g)).toFixed(1)} m</b> → tallest later hill is ${peak.toFixed(1)} m: <em>${h0+v0*v0/(2*g)>peak?'enough energy to clear it (if friction does not steal too much)':'not enough energy to get over it'}</em>`+(val('mu')>0?`<br>Friction force on the flat: μmg = ${val('mu')} × ${m} × 9.8 = <b>${(val('mu')*m*g).toFixed(0)} N</b>, so about ${(val('mu')*m*g/1000).toFixed(2)} kJ lost per metre`:'')}
+upd();say('Set the start height and press Release (or Space).');requestAnimationFrame(frame);
+
+const Q=[["A 500 kg cart sits 20 m up. What is its potential energy? (g ≈ 10 m/s²)", ["10 kJ", "100 kJ", "1000 kJ", "25 kJ"], 1, "PE = mgh = 500 × 10 × 20 = 100 000 J = 100 kJ."], ["With no friction, a cart released from rest at 30 m can reach a maximum height of...", ["Less than 30 m", "Exactly 30 m", "More than 30 m", "60 m"], 1, "It has only the energy from 30 m, so it can only climb back to 30 m."], ["Ignoring friction, how fast is a cart after dropping 20 m from rest? (g ≈ 10 m/s²)", ["10 m/s", "20 m/s", "200 m/s", "400 m/s"], 1, "v = √(2gh) = √(400) = 20 m/s."], ["A heavier cart on the same track (no friction) is...", ["Faster", "Slower", "The same speed", "Unable to move"], 2, "Mass cancels: v = √(2gΔh) does not depend on m."], ["Where does the 'missing' energy go when friction is on?", ["It is destroyed", "It turns into heat and sound", "Back into height", "Into the cart's mass"], 1, "Friction converts mechanical energy into thermal energy. The total stays the same."]];
+const QDONE="Energy expert. Try the big-hill challenge.";
+
+let qi=0,qs=0;
+function showQ(){const q=$('#quiz');if(qi>=Q.length){q.innerHTML=`<h3>You scored ${qs} out of ${Q.length}</h3><p>${qs>=4?QDONE:'Run the experiments above, then try again.'}</p><button onclick="qi=0;qs=0;showQ()">Try again</button>`;return}
+const d=Q[qi];q.innerHTML=`<h3>${qi+1}. ${d[0]}</h3>`+d[1].map((o,i)=>`<button class="opt" data-i="${i}">${o}</button>`).join('')+'<p id="fb" aria-live="polite"></p>';
+$$('#quiz .opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;$$('#quiz .opt').forEach(x=>x.disabled=true);$$('#quiz .opt')[d[2]].classList.add('ok');if(i==d[2])qs++;else b.classList.add('no');$('#fb').innerHTML=(i==d[2]?'Correct. ':'Not quite. ')+d[3]+'<br><br><button id="nx">'+(qi<Q.length-1?'Next question':'See score')+'</button>';$('#nx').onclick=()=>{qi++;showQ()}})}
+showQ();
+
+</script>
+</body>
+</html>
