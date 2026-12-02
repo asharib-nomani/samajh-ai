@@ -122,6 +122,18 @@ function textbookSection(labs) {
 </section>`;
 }
 
+function stepsList() {
+  return [
+    ["Play", "Move the sliders and watch the simulation react straight away."],
+    ["Experiment", "Run four ready-made experiments that show the big idea in one click."],
+    ["See the math", "Every formula recomputes with your numbers, step by step."],
+    ["Remember", "Eight key points sum up what you just saw."],
+    ["Test yourself", "A quick quiz with instant feedback, one question at a time."],
+  ]
+    .map(([t, d], i) => `<li class="step step--${i + 1}"><span class="step-num" aria-hidden="true">${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`)
+    .join("");
+}
+
 export function homePage(labs, categories) {
   const live = labs.filter((l) => l.status === "live");
   const picked = [...FEATURED.map((id) => live.find((l) => l.id === id)).filter(Boolean), ...live];
@@ -142,15 +154,7 @@ export function homePage(labs, categories) {
     })
     .join("");
 
-  const steps = [
-    ["Play", "Move the sliders and watch the simulation react straight away."],
-    ["Experiment", "Run four ready-made experiments that show the big idea in one click."],
-    ["See the math", "Every formula recomputes with your numbers, step by step."],
-    ["Remember", "Eight key points sum up what you just saw."],
-    ["Test yourself", "A quick quiz with instant feedback, one question at a time."],
-  ]
-    .map(([t, d], i) => `<li class="step step--${i + 1}"><span class="step-num" aria-hidden="true">${i + 1}</span><h3>${t}</h3><p>${d}</p></li>`)
-    .join("");
+  const steps = stepsList();
 
   return `
 <section class="home-hero">
@@ -279,24 +283,79 @@ ${groups}
 
 export function aboutPage() {
   return `
-<section class="page-head">
-  <div class="container">
-    <h1 class="page-title">About <span class="mark">samajh.ai</span></h1>
-    <p class="hero-sub">“Samajh” means understanding. That is the whole mission.</p>
+<section class="page-head about-hero">
+  <div class="container about-hero-grid">
+    <div>
+      <p class="eyebrow">About us</p>
+      <h1 class="page-title">About <span class="mark">samajh.ai</span></h1>
+      <p class="hero-sub">samajh.ai is a virtual physics lab for students. We turn formulas from the page into small simulations you can play with, so you see an idea work before you memorize it.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary btn-lg" href="/labs/">Browse labs</a>
+        <a class="btn btn-secondary btn-lg" href="#founder">Meet the founder</a>
+      </div>
+    </div>
+    <div class="card meaning-card">
+      ${waveMark(84, { title: "samajh.ai" })}
+      <p class="meaning-word">samajh <span lang="ur" dir="rtl">سمجھ</span></p>
+      <p class="meaning-type">noun · Urdu / Hindi</p>
+      <p class="meaning-def">Understanding. The moment an idea clicks and you can explain it yourself.</p>
+    </div>
   </div>
 </section>
-<div class="container prose-wrap">
-  <div class="card prose">
-    <h2>Our mission</h2>
-    <p>samajh.ai is a virtual physics lab for students. Many students learn physics from formulas on a page and never get to see them move. We build small, focused simulations where you change the numbers yourself and watch what happens.</p>
-    <h2>How the labs work</h2>
-    <p>Every lab follows the same pattern: play with a live simulation, run a few ready-made experiments, see the math recompute with your settings, review the key ideas, and test yourself with a short quiz. Once you have used one lab, you know how to use them all.</p>
-    <h2>What’s next</h2>
-    <p>We are starting with mechanics, waves and optics, and adding more labs over time. If there is a topic you want to see, <a href="/contact/">tell us</a>.</p>
-    <p><a class="btn btn-primary" href="/labs/">Browse labs</a></p>
+
+${waveDivider(1)}
+
+<section class="lab-section" aria-labelledby="believe-title">
+  <div class="container">
+    <h2 class="section-title" id="believe-title">What we believe</h2>
+    <p class="section-sub">Three ideas behind every lab we build.</p>
+    <div class="feature-grid">
+      <div class="card feature">
+        <span class="feature-icon feature-icon--yellow" aria-hidden="true">👀</span>
+        <h3>See it, then learn it</h3>
+        <p>Many students only meet physics as formulas on a page. Watching the motion first makes the formula easy to trust.</p>
+      </div>
+      <div class="card feature">
+        <span class="feature-icon feature-icon--orange" aria-hidden="true">🎛️</span>
+        <h3>You change the numbers</h3>
+        <p>Every lab is yours to control. Change speed, angle, mass or gravity and watch the result and the math update.</p>
+      </div>
+      <div class="card feature">
+        <span class="feature-icon feature-icon--teal" aria-hidden="true">🧩</span>
+        <h3>Small and focused</h3>
+        <p>One idea per lab, with nothing extra in the way. Open it on a phone or a school laptop and start straight away.</p>
+      </div>
+    </div>
   </div>
-  ${founderSection()}
-</div>`;
+</section>
+
+<section class="lab-section about-how" aria-labelledby="about-how-title">
+  <div class="container">
+    <h2 class="section-title" id="about-how-title">How every lab works</h2>
+    <p class="section-sub">The same five steps in every lab. Learn the pattern once, then explore any topic.</p>
+    <ol class="steps">${stepsList()}</ol>
+  </div>
+</section>
+
+${waveDivider(2)}
+
+${founderSection()}
+
+<section class="lab-section" aria-labelledby="next-title">
+  <div class="container">
+    <div class="cta-band">
+      ${waveMark(96, { title: "samajh.ai" })}
+      <div class="cta-copy">
+        <h2 id="next-title">More labs are on the way.</h2>
+        <p>We started with mechanics, waves, optics and electricity. Want a topic next? Tell us.</p>
+      </div>
+      <div class="btn-row cta-actions">
+        <a class="btn btn-secondary btn-lg" href="/contact/">Request a topic</a>
+        <a class="btn btn-primary btn-lg" href="/labs/">Open the labs</a>
+      </div>
+    </div>
+  </div>
+</section>`;
 }
 
 // To change the founder photo, replace src/static/assets/founder/founder.jpg on GitHub (keep the same name).
@@ -306,26 +365,36 @@ const LI_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="tr
 
 function founderSection() {
   return `
-  <section class="card founder" aria-labelledby="founder-title">
-    <div class="founder-photo-wrap">
-      <img class="founder-photo" src="/assets/founder/founder.jpg" alt="Asharib Nomani, founder of samajh.ai" width="220" height="220" loading="lazy">
-    </div>
-    <div class="founder-body">
-      <p class="founder-kicker">Meet the founder</p>
-      <h2 id="founder-title">Built with curiosity, driven by a love of learning.</h2>
-      <p class="founder-hi">Hi, I’m <b>Asharib Nomani</b>, the founder of samajh.ai.</p>
-      <p>I’m a young technology enthusiast and aspiring entrepreneur who loves science, new ideas, and building things that solve real problems.</p>
-      <p>I started samajh.ai with one simple idea: science should be something students <em>experience</em>, not just memorize. When you can change the numbers and watch what happens, the theory and the formulas finally make sense.</p>
-      <p>samajh.ai is my step towards making that happen, one lab at a time.</p>
-      <h3>Let’s connect</h3>
-      <p>I’d love to hear from fellow students, teachers and builders.</p>
-      <div class="founder-links">
-        <a class="btn btn-secondary" href="https://www.instagram.com/asharibs_journey/" target="_blank" rel="noopener noreferrer">${IG_ICON}<span>@asharibs_journey</span></a>
-        <a class="btn btn-secondary" href="https://www.linkedin.com/in/asharib-nomani/" target="_blank" rel="noopener noreferrer">${LI_ICON}<span>Asharib Nomani</span></a>
+<section class="lab-section founder-section" id="founder" aria-labelledby="founder-title">
+  <div class="container">
+    <h2 class="section-title" id="founder-title">Meet the founder</h2>
+    <p class="section-sub">Built with curiosity, driven by a love of learning.</p>
+    <div class="founder">
+      <aside class="card founder-profile">
+        <div class="founder-photo-wrap">
+          <img class="founder-photo" src="/assets/founder/founder.jpg" alt="Asharib Nomani, founder of samajh.ai" width="180" height="180">
+        </div>
+        <h3 class="founder-name">Asharib Nomani</h3>
+        <p class="founder-role">Founder, samajh.ai</p>
+        <div class="founder-links">
+          <a class="btn btn-secondary" href="https://www.instagram.com/asharibs_journey/" target="_blank" rel="noopener noreferrer" aria-label="Instagram: @asharibs_journey">${IG_ICON}<span>Instagram</span></a>
+          <a class="btn btn-secondary" href="https://www.linkedin.com/in/asharib-nomani/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn: Asharib Nomani">${LI_ICON}<span>LinkedIn</span></a>
+        </div>
+      </aside>
+      <div class="card founder-story">
+        <p class="founder-hi">Hi, I’m <b>Asharib Nomani</b>, the founder of samajh.ai.</p>
+        <p>I’m a young technology enthusiast and aspiring entrepreneur who loves science, new ideas, and building things that solve real problems.</p>
+        <p>I started samajh.ai with one simple idea: science should be something students <em>experience</em>, not just memorize. When you can change the numbers and watch what happens, the theory and the formulas finally make sense.</p>
+        <p>samajh.ai is my step towards making that happen, one lab at a time.</p>
+        <div class="founder-connect">
+          <h3>Let’s connect</h3>
+          <p>I’d love to hear from fellow students, teachers and builders. Find me on <a href="https://www.instagram.com/asharibs_journey/" target="_blank" rel="noopener noreferrer">Instagram</a> or <a href="https://www.linkedin.com/in/asharib-nomani/" target="_blank" rel="noopener noreferrer">LinkedIn</a>.</p>
+        </div>
+        <p class="founder-sign">Let’s make learning something students love to explore.</p>
       </div>
-      <p class="founder-sign">Let’s make learning something students love to explore.</p>
     </div>
-  </section>`;
+  </div>
+</section>`;
 }
 
 export function contactPage() {
