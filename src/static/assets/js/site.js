@@ -28,6 +28,21 @@ if (toggle && nav) {
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
 
 // Animated SVG previews (SMIL) cannot read CSS media queries, so pause them here for reduced motion.
-if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+if (reduceMotion) {
   document.querySelectorAll("svg").forEach((s) => s.pauseAnimations?.());
 }
+
+// Lab card previews stay still and only play while the card is hovered or focused.
+document.querySelectorAll("svg.lab-preview").forEach((svg) => {
+  svg.pauseAnimations?.();
+  svg.setCurrentTime?.(0);
+  if (reduceMotion) return;
+  const card = svg.closest(".card, .vs-card, .lab-card") || svg;
+  const play = () => svg.unpauseAnimations?.();
+  const stop = () => { svg.pauseAnimations?.(); svg.setCurrentTime?.(0); };
+  card.addEventListener("mouseenter", play);
+  card.addEventListener("mouseleave", stop);
+  card.addEventListener("focusin", play);
+  card.addEventListener("focusout", (e) => { if (!card.contains(e.relatedTarget)) stop(); });
+});

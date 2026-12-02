@@ -156,7 +156,6 @@ export function homePage(labs, categories) {
 <section class="home-hero">
   <div class="container home-hero-grid">
     <div class="home-hero-copy">
-      <p class="hero-tag"><span class="hero-tag-dot" aria-hidden="true"></span>${live.length} free labs · no sign-up</p>
       <h1>Learn physics by <span class="mark">playing.</span></h1>
       <p class="hero-sub">Interactive experiments you can customize. Change the numbers, watch the result.</p>
       <div class="btn-row">
@@ -166,7 +165,6 @@ export function homePage(labs, categories) {
       <ul class="hero-facts">
         <li><b>${live.length}</b> live labs</li>
         <li><b>${usedCats.length}</b> topics</li>
-        <li><b>Free</b> forever for students</li>
       </ul>
     </div>
     ${heroLab()}
@@ -222,7 +220,7 @@ ${waveDivider(2)}
       <div class="card feature">
         <span class="feature-icon feature-icon--teal" aria-hidden="true">🎒</span>
         <h3>Built for students</h3>
-        <p>Free, no sign-up, and works on phones and school laptops. Every lab ends with a quick quiz.</p>
+        <p>No sign-up, and works on phones and school laptops. Every lab ends with a quick quiz.</p>
       </div>
     </div>
   </div>
@@ -290,7 +288,7 @@ export function aboutPage() {
 <div class="container prose-wrap">
   <div class="card prose">
     <h2>Our mission</h2>
-    <p>samajh.ai is a free virtual physics lab for students. Many students learn physics from formulas on a page and never get to see them move. We build small, focused simulations where you change the numbers yourself and watch what happens.</p>
+    <p>samajh.ai is a virtual physics lab for students. Many students learn physics from formulas on a page and never get to see them move. We build small, focused simulations where you change the numbers yourself and watch what happens.</p>
     <h2>How the labs work</h2>
     <p>Every lab follows the same pattern: play with a live simulation, run a few ready-made experiments, see the math recompute with your settings, review the key ideas, and test yourself with a short quiz. Once you have used one lab, you know how to use them all.</p>
     <h2>What’s next</h2>

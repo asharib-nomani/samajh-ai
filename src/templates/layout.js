@@ -65,12 +65,12 @@ ${body}
   <div class="container footer-grid">
     <div class="footer-about">
       <a class="logo logo--small" href="/" aria-label="samajh.ai home">${waveMark(34)}${wordmark}</a>
-      <p>Free interactive physics labs for curious students. Change the numbers, watch the result.</p>
+      <p>Interactive physics labs for curious students. Change the numbers, watch the result.</p>
       <a class="btn btn-primary" href="/labs/">Browse labs</a>
     </div>
     <nav class="footer-col" aria-label="Topics">
       <h2>Topics</h2>
-      <ul>${footer.topics.map((t) => `<li><a href="/labs/#cat-${t.slug}">${esc(t.name)}</a> <span>${t.count}</span></li>`).join("")}</ul>
+      <ul>${footer.topics.map((t) => `<li><a href="/labs/#cat-${t.slug}">${esc(t.name)}</a></li>`).join("")}</ul>
     </nav>
     <nav class="footer-col" aria-label="Popular labs">
       <h2>Popular labs</h2>

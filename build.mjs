@@ -67,8 +67,8 @@ const footer = {
 const pages = [
   {
     path: "/",
-    title: "samajh.ai: free interactive physics labs for students",
-    description: `Learn physics by playing. ${labs.filter((l) => l.status === "live").length} free interactive labs you can customize: change the numbers, watch the result.`,
+    title: "samajh.ai: interactive physics labs for students",
+    description: `Learn physics by playing. ${labs.filter((l) => l.status === "live").length} interactive labs you can customize: change the numbers, watch the result.`,
     body: homePage(labs, categories),
   },
   {
@@ -90,7 +90,7 @@ const pages = [
   {
     path: "/about/",
     title: "About",
-    description: "samajh.ai is a free virtual physics lab that helps students understand physics through interactive simulations.",
+    description: "samajh.ai is a virtual physics lab that helps students understand physics through interactive simulations.",
     body: aboutPage(),
   },
   {
