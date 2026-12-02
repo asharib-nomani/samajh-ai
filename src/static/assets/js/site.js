@@ -26,3 +26,8 @@ if (toggle && nav) {
 
 // Keeps the copyright year current even if the site was built last year.
 document.querySelectorAll("[data-year]").forEach((el) => (el.textContent = new Date().getFullYear()));
+
+// Animated SVG previews (SMIL) cannot read CSS media queries, so pause them here for reduced motion.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.querySelectorAll("svg").forEach((s) => s.pauseAnimations?.());
+}

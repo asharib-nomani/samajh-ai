@@ -1,5 +1,6 @@
-import { esc, waveMark } from "./util.js";
+import { esc, waveMark, waveDivider } from "./util.js";
 import { labCard } from "./components.js";
+import { labPreview } from "./previews.js";
 
 // Labs shown first on the home page (any that are not live are skipped and filled from the rest).
 const FEATURED = ["projectile-motion", "newtons-laws", "doppler", "refraction", "ohms-law", "standing-waves"];
@@ -41,6 +42,84 @@ function heroLab() {
       <div class="stat"><div class="stat-label">Flight time</div><div class="stat-value">5.19 s</div></div>
     </div>
   </div>`;
+}
+
+
+// Answers chosen by the site owner. Plain text except for the Contact links.
+export const FAQ = [
+  ["Is samajh.ai free?", "Yes. Every lab on samajh.ai is free to use right now. In the future we may add a premium plan with extra features."],
+  ["Who is samajh.ai for?", "Any curious student. The labs are not tied to one syllabus, so they fit school physics wherever you study, and they are just as useful if you simply want to see how things work."],
+  ["Do I need to sign up?", "No. Open any lab and start experimenting. There is no account and no login."],
+  ["Does it work on my phone?", "Yes. Every lab works on phones, tablets and laptops. A bigger screen shows more detail, but nothing is missing on a phone."],
+  ["Can teachers use samajh.ai in class?", 'Yes, for free. Open a lab on a projector or smart board and run the experiments live with your class. If your school or academy would like to work with us, get in touch through the <a href="/contact/">Contact page</a>.'],
+  ["How often are new labs added?", 'New labs are added regularly. Visit the <a href="/labs/">Labs page</a> to see the latest ones.'],
+  ["Can I request a topic or a lab?", 'Yes. Tell us through the <a href="/contact/">Contact page</a>. We read every request, and popular ideas help decide what we build next.'],
+  ["What is inside each lab?", "A live simulation you control, four one-click experiments, the math worked out with your own numbers, key points to remember and a short quiz."],
+];
+
+function faqSection() {
+  const items = FAQ.map(([q, a]) => `
+      <details class="faq-item">
+        <summary>${esc(q)}<span class="faq-icon" aria-hidden="true"></span></summary>
+        <p>${a}</p>
+      </details>`).join("");
+  // Structured data lets search engines show these questions in results. JSON is data, not script.
+  const ld = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: FAQ.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a.replace(/<[^>]+>/g, "") } })),
+  }).replace(/</g, "\\u003c");
+  return `
+<section class="lab-section" id="faq" aria-labelledby="faq-title">
+  <div class="container faq-wrap">
+    <div class="faq-intro">
+      <h2 class="section-title" id="faq-title">Questions, answered</h2>
+      <p class="section-sub">Still curious? <a href="/contact/">Send us a message</a>.</p>
+    </div>
+    <div class="faq-list">${items}
+    </div>
+  </div>
+  <script type="application/ld+json">${ld}</script>
+</section>`;
+}
+
+function textbookSection(labs) {
+  const projectile = labs.find((l) => l.id === "projectile-motion") || { id: "projectile-motion", category: "Mechanics" };
+  const book = `<svg class="tb-diagram" viewBox="0 0 280 120" aria-hidden="true" focusable="false"><path d="M20 104H260" stroke="#8a8f9c" stroke-width="2"/><path d="M30 104Q140 -30 250 104" fill="none" stroke="#8a8f9c" stroke-width="2"/><path d="M30 104L62 70" stroke="#8a8f9c" stroke-width="2"/><path d="M48 104A18 18 0 0 0 44 92" fill="none" stroke="#8a8f9c" stroke-width="1.5"/><text x="52" y="98" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#8a8f9c">θ</text><text x="132" y="118" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#8a8f9c">R</text><text x="66" y="66" font-family="Georgia, serif" font-size="12" font-style="italic" fill="#8a8f9c">v</text><text x="200" y="20" font-family="Georgia, serif" font-size="10" fill="#8a8f9c">Fig. 3.4</text></svg>`;
+  return `
+<section class="lab-section" aria-labelledby="vs-title">
+  <div class="container">
+    <h2 class="section-title" id="vs-title">Textbook vs samajh.ai</h2>
+    <p class="section-sub">Same topic, same formula. One you read, one you play with.</p>
+    <div class="vs-grid">
+      <article class="vs-card vs-card--book">
+        <p class="vs-label">The textbook</p>
+        <h3>3.4 Projectile motion</h3>
+        <p class="tb-text">A body projected with velocity <i>v</i> at an angle <i>θ</i> to the horizontal follows a parabolic path. Its horizontal range is given by</p>
+        <p class="tb-formula">R = v² sin 2θ / g</p>
+        ${book}
+        <ul class="vs-list vs-list--no">
+          <li>Read the formula</li>
+          <li>Picture the motion in your head</li>
+          <li>Hope it makes sense</li>
+        </ul>
+      </article>
+      <span class="vs-badge" aria-hidden="true">vs</span>
+      <article class="vs-card vs-card--lab">
+        <p class="vs-label">samajh.ai</p>
+        <h3>Projectile Motion lab</h3>
+        ${labPreview(projectile)}
+        <div class="vs-controls" aria-hidden="true"><span class="chip is-selected">Speed 30 m/s</span><span class="chip is-selected">Angle 45°</span><span class="chip">Moon</span></div>
+        <ul class="vs-list vs-list--yes">
+          <li>Change the speed and angle yourself</li>
+          <li>Watch the path change instantly</li>
+          <li>See the formula worked out with your numbers</li>
+        </ul>
+        <a class="btn btn-primary" href="/labs/projectile-motion/">Try it now</a>
+      </article>
+    </div>
+  </div>
+</section>`;
 }
 
 export function homePage(labs, categories) {
@@ -94,6 +173,9 @@ export function homePage(labs, categories) {
   </div>
 </section>
 
+${waveDivider(1)}
+${textbookSection(labs)}
+
 <section class="lab-section" aria-labelledby="topics-title">
   <div class="container">
     <h2 class="section-title" id="topics-title">Pick a topic</h2>
@@ -114,6 +196,7 @@ ${featured.map((lab) => labCard(lab)).join("\n")}
   </div>
 </section>
 
+${waveDivider(2)}
 <section class="lab-section" id="how" aria-labelledby="how-title">
   <div class="container">
     <h2 class="section-title" id="how-title">Every lab works the same way</h2>
@@ -144,6 +227,9 @@ ${featured.map((lab) => labCard(lab)).join("\n")}
     </div>
   </div>
 </section>
+
+${waveDivider(1)}
+${faqSection()}
 
 <section class="lab-section" aria-labelledby="cta-title">
   <div class="container">
@@ -258,12 +344,34 @@ export function notFoundPage() {
 <section class="hero notfound">
   <div class="container">
     <p class="notfound-code" aria-hidden="true">404</p>
-    <h1>This page <span class="mark">fell off</span> the table.</h1>
-    <p class="hero-sub">We couldn’t find what you were looking for. It may have moved, or the link may be wrong.</p>
-    <div class="btn-row">
-      <a class="btn btn-primary btn-lg" href="/">Go home</a>
+    <h1>This page went <span class="mark">off course.</span></h1>
+    <p class="hero-sub">The page you wanted isn't here. Aim the cannon and launch yourself back home, or use the buttons below.</p>
+    <div class="nf-game card">
+      <svg id="nf-stage" class="nf-stage" viewBox="0 0 600 260" role="img" aria-label="A cannon on the left and a house on the right. Set the angle and launch the ball onto the house.">
+        <rect width="600" height="260" fill="#cfeeff"/><rect width="600" height="120" fill="#a9dcfb" opacity=".5"/>
+        <circle cx="548" cy="44" r="20" fill="#ffc93c" stroke="#14213d" stroke-width="2.5"/>
+        <rect y="220" width="600" height="40" fill="#4f9d5c"/><rect y="218" width="600" height="3" fill="#14213d"/>
+        <path id="nf-trail" d="" fill="none" stroke="#ff6b35" stroke-width="3" stroke-dasharray="2 6" stroke-linecap="round"/>
+        <g id="nf-home"><rect x="-20" y="-28" width="40" height="28" fill="#fff" stroke="#14213d" stroke-width="2.5"/><path d="M-26 -26L0 -48L26 -26Z" fill="#ff6b35" stroke="#14213d" stroke-width="2.5" stroke-linejoin="round"/><rect x="-6" y="-16" width="12" height="16" fill="#1fb5a8" stroke="#14213d" stroke-width="2"/><text y="-56" text-anchor="middle" font-family="Figtree, sans-serif" font-weight="800" font-size="13" fill="#14213d">home</text></g>
+        <g id="nf-cannon"><rect x="-4" y="-8" width="38" height="16" fill="#14213d"/><rect x="28" y="-8" width="6" height="16" fill="#ffc93c"/></g>
+        <circle cx="40" cy="219" r="12" fill="#14213d"/>
+        <circle id="nf-ball" cx="40" cy="219" r="8" fill="#ff6b35" stroke="#14213d" stroke-width="2.5"/>
+      </svg>
+      <div class="nf-controls">
+        <div class="slider nf-slider">
+          <div class="slider-head"><label class="slider-label" for="nf-angle">Launch angle</label><output class="slider-value" id="nf-angle-out" for="nf-angle">45°</output></div>
+          <input class="range" id="nf-angle" type="range" min="15" max="75" step="1" value="45">
+        </div>
+        <button class="btn btn-primary" type="button" id="nf-launch">Launch</button>
+      </div>
+      <p class="nf-msg" id="nf-msg" aria-live="polite">Pick an angle and press Launch.</p>
+      <noscript><p class="nf-msg">The mini game needs JavaScript. Use the buttons below instead.</p></noscript>
+    </div>
+    <div class="btn-row nf-links">
+      <a class="btn btn-primary btn-lg" href="/" id="nf-go-home">Go home</a>
       <a class="btn btn-secondary btn-lg" href="/labs/">Browse labs</a>
     </div>
   </div>
 </section>`;
 }
+

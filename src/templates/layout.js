@@ -7,7 +7,7 @@ const NAV = [
 ];
 
 /** Builds the head, header and footer around a page body. */
-export function layout({ site, path, title, description, body, scripts = [], noindex = false }) {
+export function layout({ site, path, title, description, body, scripts = [], noindex = false, footer = { topics: [], popular: [] } }) {
   const fullTitle = path === "/" ? title : `${title} | samajh.ai`;
   const url = site + path;
   const ogImage = `${site}/assets/img/og-image.png`;
@@ -62,14 +62,34 @@ ${scripts.map((s) => `<script type="module" src="${s}"></script>`).join("\n")}
 ${body}
 </main>
 <footer class="site-footer">
-  <div class="container footer-inner">
-    <div class="footer-brand"><a class="logo logo--small" href="/" aria-label="samajh.ai home">${waveMark(30)}${wordmark}</a>
-    <p>&copy; <span data-year>${year}</span> samajh.ai. Built for curious students.</p></div>
-    <ul class="footer-links">
-      <li><a href="/labs/">Labs</a></li>
-      <li><a href="/about/">About</a></li>
-      <li><a href="/contact/">Contact</a></li>
-    </ul>
+  <div class="container footer-grid">
+    <div class="footer-about">
+      <a class="logo logo--small" href="/" aria-label="samajh.ai home">${waveMark(34)}${wordmark}</a>
+      <p>Free interactive physics labs for curious students. Change the numbers, watch the result.</p>
+      <a class="btn btn-primary" href="/labs/">Browse labs</a>
+    </div>
+    <nav class="footer-col" aria-label="Topics">
+      <h2>Topics</h2>
+      <ul>${footer.topics.map((t) => `<li><a href="/labs/#cat-${t.slug}">${esc(t.name)}</a> <span>${t.count}</span></li>`).join("")}</ul>
+    </nav>
+    <nav class="footer-col" aria-label="Popular labs">
+      <h2>Popular labs</h2>
+      <ul>${footer.popular.map((l) => `<li><a href="/labs/${l.id}/">${esc(l.title)}</a></li>`).join("")}</ul>
+    </nav>
+    <nav class="footer-col" aria-label="samajh.ai">
+      <h2>samajh.ai</h2>
+      <ul>
+        <li><a href="/">Home</a></li>
+        <li><a href="/labs/">All labs</a></li>
+        <li><a href="/about/">About</a></li>
+        <li><a href="/contact/">Contact</a></li>
+        <li><a href="/#faq">FAQ</a></li>
+      </ul>
+    </nav>
+  </div>
+  <div class="container footer-bottom">
+    <p>&copy; <span data-year>${year}</span> samajh.ai. Built for curious students.</p>
+    <p>“Samajh” means understanding.</p>
   </div>
 </footer>
 </body>

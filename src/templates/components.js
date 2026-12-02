@@ -1,4 +1,5 @@
 import { esc, labUrl } from "./util.js";
+import { labPreview } from "./previews.js";
 
 export function statusBadge(status) {
   return status === "live"
@@ -22,10 +23,7 @@ export function labCard(lab, headingLevel = 3) {
   const search = esc(`${lab.title} ${lab.description}`.toLowerCase());
 
   return `<article class="lab-card${live ? " lab-card--live" : ""}" data-search="${search}">
-  <div class="lab-card-top">
-    <span class="lab-card-emoji" aria-hidden="true">${esc(lab.emoji)}</span>
-    ${statusBadge(lab.status)}
-  </div>
+  <div class="lab-card-media">${labPreview(lab)}${statusBadge(lab.status)}</div>
   <${h} class="lab-card-title">${title}</${h}>
   <p class="lab-card-desc">${esc(lab.description)}</p>
   <div class="lab-card-action">${action}</div>

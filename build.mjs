@@ -55,6 +55,15 @@ for (const lab of labs.filter((l) => l.status === "live" && l.kind === "module")
   cpSync(join(ROOT, "src/labs", `${lab.id}.js`), join(OUT, "assets/labs", `${lab.id}.js`));
 }
 
+// Data for the big footer on every page
+const POPULAR = ["projectile-motion", "newtons-laws", "doppler", "refraction", "ohms-law", "standing-waves"];
+const footer = {
+  topics: categories.filter((c) => labs.some((l) => l.category === c)).map((c) => ({ name: c, slug: c.toLowerCase().replace(/[^a-z0-9]+/g, "-"), count: labs.filter((l) => l.category === c).length })),
+  popular: [...POPULAR.map((id) => labs.find((l) => l.id === id && l.status === "live")).filter(Boolean), ...labs.filter((l) => l.status === "live")]
+    .filter((l, i, a) => a.indexOf(l) === i)
+    .slice(0, 6),
+};
+
 const pages = [
   {
     path: "/",
@@ -96,7 +105,7 @@ const pages = [
 for (const page of pages) {
   const file = join(OUT, page.path, "index.html");
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, layout({ site: SITE, ...page }));
+  writeFileSync(file, layout({ site: SITE, footer, ...page }));
 }
 
 // Drop-in HTML labs: published as they are, plus SEO tags and a small "samajh.ai / All labs" bar.
@@ -110,7 +119,7 @@ for (const lab of htmlLabs) {
 // Netlify serves dist/404.html for any missing path.
 writeFileSync(
   join(OUT, "404.html"),
-  layout({ site: SITE, path: "/404.html", title: "Page not found", description: "This page could not be found.", body: notFoundPage(), noindex: true })
+  layout({ site: SITE, footer, path: "/404.html", title: "Page not found", description: "This page could not be found.", body: notFoundPage(), noindex: true, scripts: ["/assets/js/404.js"] })
 );
 
 const today = new Date().toISOString().slice(0, 10);
