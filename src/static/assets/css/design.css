@@ -1010,3 +1010,21 @@ textarea.input { resize: vertical; min-height: 140px; }
 .site-footer .logo-mark path, .site-footer .logo-mark circle { stroke: #fbf8ef; }
 .site-footer .btn { border-color: #fbf8ef; box-shadow: 3px 3px 0 #fbf8ef; }
 .site-footer .btn:hover { box-shadow: 1px 1px 0 #fbf8ef; }
+
+/* ---------- Founder (About page) ---------- */
+.founder { max-width: 960px; margin-top: var(--space-5); display: grid; grid-template-columns: 220px 1fr; gap: 36px; align-items: start; }
+.founder-photo-wrap { position: relative; width: 220px; height: 220px; }
+.founder-photo-wrap::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ink); transform: translate(6px, 6px); }
+.founder-photo { position: relative; width: 220px; height: 220px; border-radius: 50%; object-fit: cover; border: 3px solid var(--ink); background: #ffc93c; display: block; }
+.founder-kicker { display: inline-block; font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: #ffc93c; border: 2px solid var(--ink); border-radius: 999px; padding: 3px 12px; transform: rotate(-2deg); box-shadow: 2px 2px 0 var(--ink); margin: 0 0 14px; }
+.founder h2 { font-size: clamp(24px, 3vw, 32px); margin: 0 0 14px; }
+.founder h3 { font-size: 20px; margin: 26px 0 6px; }
+.founder p { max-width: 62ch; }
+.founder-hi { font-size: 19px; }
+.founder-links { display: flex; flex-wrap: wrap; gap: 12px; margin: 14px 0 6px; }
+.founder-links .btn { display: inline-flex; align-items: center; gap: 8px; }
+.founder-sign { font-family: var(--font-display); font-weight: 800; font-size: 18px; color: #1fb5a8; margin-top: 18px; }
+@media (max-width: 767.98px) {
+  .founder { grid-template-columns: 1fr; gap: 22px; justify-items: start; }
+  .founder-photo-wrap, .founder-photo { width: 160px; height: 160px; }
+}

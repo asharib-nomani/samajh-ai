@@ -295,7 +295,37 @@ export function aboutPage() {
     <p>We are starting with mechanics, waves and optics, and adding more labs over time. If there is a topic you want to see, <a href="/contact/">tell us</a>.</p>
     <p><a class="btn btn-primary" href="/labs/">Browse labs</a></p>
   </div>
+  ${founderSection()}
 </div>`;
+}
+
+// To change the founder photo, replace src/static/assets/founder/founder.jpg on GitHub (keep the same name).
+// Any size works; it is cropped to a circle automatically.
+const IG_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg>`;
+const LI_ICON = `<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="currentColor"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>`;
+
+function founderSection() {
+  return `
+  <section class="card founder" aria-labelledby="founder-title">
+    <div class="founder-photo-wrap">
+      <img class="founder-photo" src="/assets/founder/founder.jpg" alt="Asharib Nomani, founder of samajh.ai" width="220" height="220" loading="lazy">
+    </div>
+    <div class="founder-body">
+      <p class="founder-kicker">Meet the founder</p>
+      <h2 id="founder-title">Built with curiosity, driven by a love of learning.</h2>
+      <p class="founder-hi">Hi, I’m <b>Asharib Nomani</b>, the founder of samajh.ai.</p>
+      <p>I’m a young technology enthusiast and aspiring entrepreneur who loves science, new ideas, and building things that solve real problems.</p>
+      <p>I started samajh.ai with one simple idea: science should be something students <em>experience</em>, not just memorize. When you can change the numbers and watch what happens, the theory and the formulas finally make sense.</p>
+      <p>samajh.ai is my step towards making that happen, one lab at a time.</p>
+      <h3>Let’s connect</h3>
+      <p>I’d love to hear from fellow students, teachers and builders.</p>
+      <div class="founder-links">
+        <a class="btn btn-secondary" href="https://www.instagram.com/asharibs_journey/" target="_blank" rel="noopener noreferrer">${IG_ICON}<span>@asharibs_journey</span></a>
+        <a class="btn btn-secondary" href="https://www.linkedin.com/in/asharib-nomani/" target="_blank" rel="noopener noreferrer">${LI_ICON}<span>Asharib Nomani</span></a>
+      </div>
+      <p class="founder-sign">Let’s make learning something students love to explore.</p>
+    </div>
+  </section>`;
 }
 
 export function contactPage() {
